@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>BRASA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 10' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff6a1a' d='M3 0h1v1h1v1h1v2h1v4h-1v1h-1v1H2V9H1V8H0V4h1V2h1V1h1z'/%3E%3Cpath fill='%23ffc23a' d='M3 3h1v1h1v1h1v3H5v1H3V8H2V5h1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" width="640" height="480"></canvas>
+
+<div id="acc" class="hidden">
+  <div class="panel">
+    <h2>☁ NUVEM</h2>
+    <p id="accStatus"></p>
+    <div id="accForm">
+      <label for="accEmail">E-mail</label>
+      <input id="accEmail" type="email" autocomplete="email" spellcheck="false">
+      <label for="accPass">Senha</label>
+      <input id="accPass" type="password" autocomplete="current-password">
+      <div class="row">
+        <button id="accIn">ENTRAR</button>
+        <button id="accUp">CRIAR CONTA</button>
+      </div>
+    </div>
+    <div id="accLogged">
+      <button id="accSync">ENVIAR SAVE AGORA</button>
+      <button id="accOut">SAIR DA CONTA</button>
+    </div>
+    <p id="accMsg"></p>
+    <button id="accClose">FECHAR</button>
+  </div>
+</div>
+
+<div id="touch">
+  <div class="dpad">
+    <button data-k="up" class="tb up">▲</button>
+    <button data-k="left" class="tb left">◀</button>
+    <button data-k="right" class="tb right">▶</button>
+    <button data-k="down" class="tb down">▼</button>
+  </div>
+  <div class="abtn">
+    <button data-k="c" class="tb small">C</button>
+    <button data-k="x" class="tb">X</button>
+    <button data-k="z" class="tb">Z</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/data.js"></script>
+<script src="js/areas.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/world.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

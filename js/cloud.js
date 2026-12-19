@@ -1,0 +1,133 @@
+'use strict';
+// ================= NUVEM (Supabase) + SAVE =================
+const Cloud = {
+  sb: null, user: null, ready: false,
+  init() {
+    try {
+      const C = window.BRASA_CONFIG || {};
+      if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) return;
+      this.sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+      this.ready = true;
+      this.sb.auth.getSession().then(({ data }) => { this.user = (data && data.session && data.session.user) || null; if (Game.scene && Game.scene.refresh) Game.scene.refresh(); });
+      this.sb.auth.onAuthStateChange((_e, s) => { this.user = (s && s.user) || null; });
+    } catch (e) { console.warn('Nuvem indisponível', e); this.ready = false; }
+  },
+  err(e) {
+    const m = (e && e.message) || String(e);
+    if (/Invalid login/i.test(m)) return 'E-mail ou senha errados.';
+    if (/already registered|already been registered/i.test(m)) return 'Esse e-mail já tem conta. Tente ENTRAR.';
+    if (/at least 6/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+    if (/not confirmed/i.test(m)) return 'Confirme seu e-mail primeiro (veja a caixa de entrada).';
+    if (/valid email|invalid format/i.test(m)) return 'Esse e-mail não parece válido.';
+    if (/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere um pouquinho.';
+    if (/fetch|network/i.test(m)) return 'Sem conexão com a nuvem.';
+    return m;
+  },
+  async signUp(email, pw) { const { data, error } = await this.sb.auth.signUp({ email, password: pw }); if (error) throw error; if (data.session) this.user = data.user; return !!data.session; },
+  async signIn(email, pw) { const { data, error } = await this.sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; this.user = data.user; },
+  async signOut() { try { await this.sb.auth.signOut(); } catch (e) { } this.user = null; },
+  async pull() {
+    if (!this.user) return null;
+    const { data, error } = await this.sb.from('saves').select('data').eq('user_id', this.user.id).maybeSingle();
+    if (error) throw error; return data ? data.data : null;
+  },
+  async push(d) {
+    if (!this.user) return;
+    const { error } = await this.sb.from('saves').upsert({ user_id: this.user.id, data: d, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  }
+};
+
+const LV_EXP = [0, 0, 10, 30, 60, 110, 180, 260, 1e9];
+function stats(d) { return { maxhp: 16 + 4 * d.lv, atk: 6 + 2 * d.lv, def: Math.floor((d.lv - 1) / 2) }; }
+
+const Save = {
+  d: null,
+  key(uid) { return 'brasa_save_' + (uid || (Cloud.user ? Cloud.user.id : 'guest')); },
+  fresh(name) { return { v: 1, name, area: 'sotao', sx: null, sy: null, lv: 1, exp: 0, hp: 20, items: ['paodequeijo', 'guarana'], mems: [], flags: {}, kills: 0, spares: 0, time: 0, savedAt: 0, ending: null }; },
+  readLocal(k) { try { return JSON.parse(localStorage.getItem(k || this.key())); } catch (e) { return null; } },
+  writeLocal(d) { try { localStorage.setItem(this.key(), JSON.stringify(d)); } catch (e) { } },
+  async best() {
+    let local = this.readLocal(), cloud = null;
+    if (Cloud.user) {
+      try { cloud = await Cloud.pull(); } catch (e) { console.warn(e); }
+      if (!cloud && !local) local = this.readLocal('brasa_save_guest'); // adota o save de convidado
+    }
+    if (cloud && (!local || (cloud.savedAt || 0) >= (local.savedAt || 0))) return cloud;
+    return local;
+  },
+  async commit() {
+    const d = this.d; d.savedAt = Date.now();
+    const copy = JSON.parse(JSON.stringify(d));
+    this.writeLocal(copy);
+    if (Cloud.user) { try { await Cloud.push(copy); return 'cloud'; } catch (e) { console.warn(e); return 'fail'; } }
+    return 'local';
+  },
+  gainExp(n) {
+    const d = this.d; d.exp += n; let up = false;
+    while (d.lv < 7 && d.exp >= LV_EXP[d.lv + 1]) { d.lv++; d.hp += 4; up = true; }
+    return up;
+  }
+};
+
+// ---------- painel de conta (HTML por cima do canvas)
+const Account = {
+  isOpen: false,
+  el: id => document.getElementById(id),
+  open() {
+    this.isOpen = true; Input.block = true; Input.clear();
+    this.el('acc').classList.remove('hidden'); this.el('accMsg').textContent = '';
+    this.render();
+    setTimeout(() => { const f = Cloud.user ? this.el('accClose') : (Cloud.ready ? this.el('accEmail') : this.el('accClose')); f && f.focus(); }, 30);
+  },
+  close() {
+    this.isOpen = false; this.el('acc').classList.add('hidden'); Input.clear();
+    setTimeout(() => { Input.block = false; }, 60);
+    if (Game.scene && Game.scene.refresh) Game.scene.refresh();
+    canvas.focus && canvas.focus();
+  },
+  render() {
+    const st = this.el('accStatus');
+    if (!Cloud.ready) {
+      st.innerHTML = 'A nuvem ainda não foi configurada neste jogo.<br>Seu progresso fica salvo <b>neste navegador</b>.<br><br>(Quem cuida do jogo: veja o LEIA-ME.md.)';
+      this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.add('hidden'); return;
+    }
+    if (Cloud.user) {
+      st.innerHTML = 'Conectado como<br><b style="color:#fff">' + escapeHtml(Cloud.user.email || '') + '</b><br>Seus saves vão pra nuvem automaticamente.';
+      this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.remove('hidden');
+    } else {
+      st.innerHTML = 'Entre ou crie uma conta pra guardar o progresso na nuvem e continuar em qualquer lugar.';
+      this.el('accForm').classList.remove('hidden'); this.el('accLogged').classList.add('hidden');
+    }
+  },
+  busy(b) { for (const id of ['accIn', 'accUp', 'accSync', 'accOut']) this.el(id).disabled = b; },
+  msg(m) { this.el('accMsg').textContent = m; },
+  async act(kind) {
+    const email = this.el('accEmail').value.trim(), pw = this.el('accPass').value;
+    this.busy(true); this.msg('...');
+    try {
+      if (kind === 'in') { await Cloud.signIn(email, pw); this.msg('Bem-vindo(a) de volta!'); }
+      else if (kind === 'up') { const logged = await Cloud.signUp(email, pw); this.msg(logged ? 'Conta criada! Você já está conectado(a).' : 'Conta criada! Confirme pelo link que chegou no seu e-mail e depois ENTRE.'); }
+      else if (kind === 'out') { await Cloud.signOut(); this.msg('Você saiu da conta.'); }
+      else if (kind === 'sync') {
+        const d = Save.readLocal() || Save.readLocal('brasa_save_guest');
+        if (!d) this.msg('Não há save neste aparelho para enviar.');
+        else { await Cloud.push(d); Save.writeLocal(d); this.msg('Save enviado pra nuvem! ☁'); }
+      }
+    } catch (e) { this.msg(Cloud.err(e)); }
+    this.busy(false); this.render();
+  },
+  bind() {
+    this.el('accIn').onclick = () => this.act('in');
+    this.el('accUp').onclick = () => this.act('up');
+    this.el('accOut').onclick = () => this.act('out');
+    this.el('accSync').onclick = () => this.act('sync');
+    this.el('accClose').onclick = () => this.close();
+    this.el('acc').addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); this.close(); }
+      if (e.key === 'Enter' && (e.target.id === 'accEmail' || e.target.id === 'accPass')) { e.preventDefault(); this.act('in'); }
+      e.stopPropagation();
+    });
+  }
+};
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
