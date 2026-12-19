@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRASA, um jogo de The Next One</title>
+<meta name="description" content="BRASA é um RPG 2D de história sobre o que a gente esquece. Lutas em que dá pra poupar todo mundo, puzzles, 10 cenários e 3 finais. Jogue no navegador ou baixe pra Windows, Linux e Android.">
+<meta property="og:title" content="BRASA, um jogo de The Next One">
+<meta property="og:description" content="Um RPG 2D sobre o que a gente esquece. Jogue de graça no navegador ou baixe.">
+<meta property="og:image" content="img/title.png">
+<meta name="theme-color" content="#140f24">
+<link rel="icon" href="img/icon-192.png">
+<link rel="preload" href="fonts/PressStart2P.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/VT323.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero" id="topo">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <p class="maker">The Next One apresenta</p>
+    <div class="match" aria-hidden="true"><span class="stick"></span><span class="head"></span><span class="spark"></span></div>
+    <h1 class="logo"><img class="flame" src="img/spr_flame.svg" alt=""><span>BRASA</span></h1>
+    <p class="tagline">uma história sobre o que a gente esquece</p>
+    <div class="cta">
+      <a class="gbtn primary" href="https://brasa-jogo.vercel.app" target="_blank" rel="noopener"><i class="ico-flame"></i>Jogar agora</a>
+      <a class="gbtn" href="#baixar"><i class="ico-down"></i>Baixar o jogo</a>
+    </div>
+    <p class="hero-note">De graça, no navegador, no PC ou no celular. <span id="verHero">Versão mais nova no GitHub.</span></p>
+  </div>
+  <a class="scroll" href="#historia" aria-label="Ver a história">▼</a>
+</header>
+
+<main>
+
+<section class="story" id="historia">
+  <div class="wrap story-grid">
+    <div class="prologue">
+      <h2>Tique. Taque.</h2>
+      <ol class="lines">
+        <li>Fazia três meses que a vó tinha partido.</li>
+        <li>A casa dela ia ser vendida. Me deram uma tarde pra separar o que ia pro lixo.</li>
+        <li>Tudo no sótão cheirava a ela. Café, naftalina e bolo de fubá.</li>
+        <li>No canto, o relógio de pé da sala. Parado às 11:59.</li>
+        <li>Achei a chavinha dourada. Dei corda. Uma volta só.</li>
+      </ol>
+    </div>
+    <div class="avesso">
+      <p class="lead">Você acorda no <strong>Avesso</strong>, o lugar pra onde vão as coisas que ninguém lembra mais. Tem uma brasa no peito, e ela é a única coisa quente por lá.</p>
+      <p>Uma mariposa chamada Tita decide ir com você até a Torre do Relógio. No caminho tem uma costureira que esqueceu pra quem costurava, uma rádio que fala sozinha e uma sombrinha que espera alguém num ponto de ônibus.</p>
+      <p>Cada um deles vai te enfrentar. Você pode apagar todos. Ou pode tentar entender por que eles estão ali.</p>
+      <div class="tita-say">
+        <img src="img/spr_tita.png" alt="Tita, a mariposa" class="px">
+        <div class="gbox"><b>Tita</b>Olha só, uma cidade inteira de coisas esquecidas! E todo mundo parece... feliz?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="places" id="cenarios">
+  <div class="wrap">
+    <h2>O Avesso</h2>
+    <p class="sub">Dez lugares pra explorar, cada um com um puzzle diferente, e três finais que dependem do que você fez neles. Paredes falsas, cartas pra entregar e páginas de um diário escondidas pelo caminho.</p>
+    <div class="map-grid">
+      <figure class="shot big"><img class="px" src="img/area_vila.png" alt="Vila Esquecida"><figcaption><b>Vila Esquecida</b>Uma cidade inteira de coisas perdidas. Tem loja, correio, prefeitura e uma fila de dominós que fechou a rua.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_sotao.png" alt="Sótão Profundo"><figcaption><b>Sótão Profundo</b>Onde tudo começa. Caixas pesadas e uma porta que não quer abrir.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_estacao.png" alt="Estação Fantasma"><figcaption><b>Estação Fantasma</b>Gire as antenas até a rádio pegar. Cada uma mexe a vizinha.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_parque.png" alt="Parque Parado"><figcaption><b>Parque Parado</b>O carrossel só volta a rodar se você puxar as alavancas na ordem do regulamento.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_quintal.png" alt="Quintal Congelado"><figcaption><b>Quintal Congelado</b>Um lago de gelo inteiro pra atravessar deslizando. Dá pra errar. Dá pra cair.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_beco.png" alt="Beco da Chuva"><figcaption><b>Beco da Chuva</b>Escuro, molhado e com quatro postes apagados.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_biblioteca.png" alt="Biblioteca Sussurrante"><figcaption><b>Biblioteca Sussurrante</b>Os livros cochicham. Só a sua brasa ilumina as estantes.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_cozinha.png" alt="Cozinha da Vó"><figcaption><b>Cozinha da Vó</b>A receita do bolo pede ovos, açúcar, leite, fubá e uma pitada de paciência.</figcaption></figure>
+      <figure class="shot"><img class="px" src="img/area_torre.png" alt="Torre do Relógio"><figcaption><b>Torre do Relógio</b>Parada às 11:59. Acerte a hora do café pra subir.</figcaption></figure>
+      <figure class="shot locked"><img class="px" src="img/area_segredo.png" alt="Lugar secreto"><figcaption><b>???</b>Junte as seis páginas do diário.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="fights" id="lutas">
+  <div class="wrap">
+    <h2>Toda luta tem outro jeito de acabar</h2>
+    <p class="sub">Nas lutas você controla a sua brasa dentro de uma caixa e desvia de agulhas, notas musicais, gotas e ponteiros. Na sua vez, escolhe o que fazer. Dá pra chegar ao fim sem apagar ninguém.</p>
+    <ul class="actions">
+      <li><span class="abtn"><i class="ico-match"></i>GOLPE</span><p>Risque o fósforo na hora certa pra acertar em cheio.</p></li>
+      <li><span class="abtn"><i class="ico-talk"></i>GESTO</span><p>Converse, elogie, escute. Cada inimigo quer uma coisa diferente.</p></li>
+      <li><span class="abtn"><i class="ico-bag"></i>BOLSO</span><p>Pão de queijo, brigadeiro, paçoca e o famoso Guaraná Quente.</p></li>
+      <li><span class="abtn"><i class="ico-calm"></i>CALMA</span><p>Quando eles estiverem prontos, deixe todo mundo ir em paz.</p></li>
+    </ul>
+
+    <div class="bosses">
+      <div class="boss-menu" role="tablist" aria-label="Chefes">
+        <button role="tab" data-b="agulha" aria-selected="true">Dona Agulha</button>
+        <button role="tab" data-b="dj">DJ Estática</button>
+        <button role="tab" data-b="mola">Seu Mola</button>
+        <button role="tab" data-b="sombrinha">Sombrinha</button>
+        <button role="tab" data-b="traca">Dona Traça</button>
+        <button role="tab" data-b="pendulo">Pêndulo</button>
+      </div>
+      <div class="boss-view" role="tabpanel" aria-live="polite">
+        <img class="px" id="bossShot" src="img/boss_agulha.png" alt="Luta contra Dona Agulha">
+        <div class="gbox boss-line"><span id="bossText">• Dona Agulha conta pontos baixinho. Linhas atravessam a caixa e os alfinetes caem do teto.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cast" id="personagens">
+  <div class="wrap">
+    <h2>Quem você vai encontrar</h2>
+    <p class="sub">Dezenas de personagens, cada um com a sua história. Toque em um pra ouvir o que ele tem a dizer.</p>
+    <div class="cast-row">
+      <button class="who" data-n="Tita" data-l="Que lindo... a chuva brilha!"><img class="px" src="img/spr_tita.png" alt=""><span>Tita</span></button>
+      <button class="who" data-n="Dona Chaleira" data-l="Fiiiiu! Você ficou sabendo? Os dominós fecharam a rua de novo!"><img class="px" src="img/spr_chaleira.png" alt=""><span>Dona Chaleira</span></button>
+      <button class="who" data-n="Cofrinho" data-l="Oinc! Aceito fichas. Só fichas. Não aceito promessa."><img class="px" src="img/spr_cofrinho.png" alt=""><span>Cofrinho</span></button>
+      <button class="who" data-n="Selo" data-l="Carteiro honorário! Todas as cartas entregues! Eu tô colando de felicidade!"><img class="px" src="img/spr_selo.png" alt=""><span>Selo</span></button>
+      <button class="who" data-n="Pipa" data-l="Eu sou a Pipa. Eu VOAVA. Aí minha linha arrebentou e eu enganchei aqui."><img class="px" src="img/spr_pipa.png" alt=""><span>Pipa</span></button>
+      <button class="who" data-n="Zé Lampião" data-l="Opa! Zé Lampião, às ordens. Iluminando o Avesso desde mil novecentos e lá vai pedrada."><img class="px" src="img/spr_zelampiao.png" alt=""><span>Zé Lampião</span></button>
+      <button class="who secret" data-n="???" data-l="Ninguém sabe quem ela é. Talvez as páginas do diário saibam."><img class="px" src="img/spr_nina.png" alt=""><span>???</span></button>
+      <button class="who" data-n="The Next One" data-l="Não conta pra ninguém que eu tô aqui, beleza?"><img class="px" src="img/spr_next.png" alt=""><span>The Next One</span></button>
+    </div>
+    <div class="gbox cast-say" id="castSay" aria-live="polite"><b id="castName">Tita</b><span id="castLine">Que lindo... a chuva brilha!</span></div>
+  </div>
+</section>
+
+<section class="download" id="baixar">
+  <div class="wrap">
+    <h2>Jogue do seu jeito</h2>
+    <p class="sub">O progresso fica salvo na nuvem: crie uma conta dentro do jogo e continue de onde parou em qualquer aparelho.</p>
+    <div class="plats">
+      <a class="plat web" href="https://brasa-jogo.vercel.app" target="_blank" rel="noopener">
+        <b>Navegador</b><span>Abre na hora, no PC ou no celular. Dá pra instalar como app.</span><em>Jogar agora</em>
+      </a>
+      <a class="plat" id="dlExe" href="https://github.com/TheNextCoder007/brasa/releases/latest">
+        <b>Windows</b><span>Um .exe que abre sem instalar. Se o Windows avisar, clique em “Mais informações” e “Executar assim mesmo”.</span><em>Baixar .exe</em>
+      </a>
+      <a class="plat" id="dlApk" href="https://github.com/TheNextCoder007/brasa/releases/latest">
+        <b>Android</b><span>APK com controles de toque. Permita instalar apps desta fonte.</span><em>Baixar .apk</em>
+      </a>
+      <a class="plat" id="dlLinux" href="https://github.com/TheNextCoder007/brasa/releases/latest">
+        <b>Linux</b><span>AppImage. Marque “Permitir executar” e abra.</span><em>Baixar .AppImage</em>
+      </a>
+    </div>
+    <p class="gh">Todos os arquivos ficam no <a href="https://github.com/TheNextCoder007/brasa/releases/latest" target="_blank" rel="noopener">GitHub do jogo</a>. Versão atual: <b id="verNow">carregando…</b></p>
+  </div>
+</section>
+
+<section class="log" id="atualizacoes">
+  <div class="wrap">
+    <h2>Diário de atualizações</h2>
+    <p class="sub">Tudo o que mudou desde o lançamento. Só a versão mais nova fica disponível pra baixar.</p>
+    <ol class="timeline" id="timeline"></ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img class="px nx" src="img/spr_next.png" alt="">
+    <p class="made">BRASA é um jogo de <b>The Next One</b>.</p>
+    <p class="links">
+      <a href="https://github.com/TheNextCoder007/brasa" target="_blank" rel="noopener">Código no GitHub</a>
+      <a href="https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml" target="_blank" rel="noopener">Avaliar o jogo</a>
+      <a href="https://github.com/TheNextCoder007/brasa/issues/new?template=bug.yml" target="_blank" rel="noopener">Achei um bug</a>
+    </p>
+    <p class="fine">Fontes Press Start 2P e VT323 sob licença OFL.</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
