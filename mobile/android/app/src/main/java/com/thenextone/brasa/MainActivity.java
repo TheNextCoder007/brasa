@@ -13,6 +13,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // ignora o "tamanho da fonte" do sistema: senão o Android aumenta os textos do jogo e eles saem dos botões
+        if (getBridge() != null) getBridge().getWebView().getSettings().setTextZoom(100);
         hideBars();
     }
 

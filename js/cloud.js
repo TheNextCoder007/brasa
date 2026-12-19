@@ -29,10 +29,19 @@ const Cloud = {
     if (/valid email|invalid format/i.test(m)) return 'Esse e-mail não parece válido.';
     if (/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere um pouquinho.';
     if (/fetch|network/i.test(m)) return 'Sem conexão com a nuvem.';
+    if (/expired|invalid.*(token|otp)|otp.*invalid|token.*invalid/i.test(m)) return 'Código errado ou vencido. Peça outro em REENVIAR.';
+    if (/different from the old|should be different/i.test(m)) return 'A senha nova tem que ser diferente da antiga.';
+    if (/security purposes|after \d+ seconds/i.test(m)) return 'Espere um minutinho antes de pedir outro código.';
     return m;
   },
   async signUp(email, pw) { const { data, error } = await this.sb.auth.signUp({ email, password: pw }); if (error) throw error; if (data.session) this.user = data.user; return !!data.session; },
   async signIn(email, pw) { const { data, error } = await this.sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; this.user = data.user; },
+  async sendReset(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email); if (error) throw error; },
+  async finishReset(email, code, pw) {
+    const { data, error } = await this.sb.auth.verifyOtp({ email, token: code, type: 'recovery' }); if (error) throw error;
+    this.user = data.user;
+    const r = await this.sb.auth.updateUser({ password: pw }); if (r.error) throw r.error;
+  },
   async signOut() { try { await this.sb.auth.signOut(); } catch (e) { } this.user = null; },
   async pull() {
     if (!this.user) return null;
@@ -103,13 +112,16 @@ const Account = {
     }
     if (Cloud.user) {
       st.innerHTML = 'Conectado como<br><b style="color:#fff">' + escapeHtml(Cloud.user.email || '') + '</b><br>Seus saves vão pra nuvem automaticamente.';
-      this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.remove('hidden');
+      this.el('accForm').classList.add('hidden'); this.el('accReset').classList.add('hidden'); this.el('accLogged').classList.remove('hidden');
+    } else if (this.mode === 'reset') {
+      st.innerHTML = 'Mandamos um código pro e-mail<br><b style="color:#fff">' + escapeHtml(this.el('accEmail').value.trim()) + '</b><br>Olhe também no spam.';
+      this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.add('hidden'); this.el('accReset').classList.remove('hidden');
     } else {
       st.innerHTML = 'Entre ou crie uma conta pra guardar o progresso na nuvem e continuar em qualquer lugar.';
-      this.el('accForm').classList.remove('hidden'); this.el('accLogged').classList.add('hidden');
+      this.el('accForm').classList.remove('hidden'); this.el('accLogged').classList.add('hidden'); this.el('accReset').classList.add('hidden');
     }
   },
-  busy(b) { for (const id of ['accIn', 'accUp', 'accSync', 'accOut']) this.el(id).disabled = b; },
+  busy(b) { for (const id of ['accIn', 'accUp', 'accSync', 'accOut', 'accForgot', 'accResetGo', 'accResend', 'accResetBack']) this.el(id).disabled = b; },
   msg(m) { this.el('accMsg').textContent = m; },
   async act(kind) {
     const email = this.el('accEmail').value.trim(), pw = this.el('accPass').value;
@@ -117,6 +129,16 @@ const Account = {
     try {
       if (kind === 'in') { await Cloud.signIn(email, pw); this.msg('Bem-vindo(a) de volta!'); }
       else if (kind === 'up') { const logged = await Cloud.signUp(email, pw); this.msg(logged ? 'Conta criada! Você já está conectado(a).' : 'Conta criada! Confirme pelo link que chegou no seu e-mail e depois ENTRE.'); }
+      else if (kind === 'forgot' || kind === 'resend') {
+        if (!/.+@.+\..+/.test(email)) { this.msg('Escreva seu e-mail no campo de cima primeiro.'); this.mode = null; }
+        else { await Cloud.sendReset(email); this.mode = 'reset'; this.msg(kind === 'resend' ? 'Código novo enviado!' : ''); setTimeout(() => this.el('accCode').focus(), 30); }
+      }
+      else if (kind === 'reset') {
+        const code = this.el('accCode').value.replace(/\D/g, ''), np = this.el('accNew').value;
+        if (code.length < 6) this.msg('Digite o código que chegou no e-mail.');
+        else if (np.length < 6) this.msg('A senha nova precisa ter pelo menos 6 caracteres.');
+        else { await Cloud.finishReset(email, code, np); this.mode = null; this.el('accCode').value = this.el('accNew').value = ''; this.msg('Senha trocada! Você já está conectado(a).'); }
+      }
       else if (kind === 'out') { await Cloud.signOut(); this.msg('Você saiu da conta.'); }
       else if (kind === 'sync') {
         const d = Save.readLocal() || Save.readLocal('brasa_save_guest');
@@ -132,9 +154,14 @@ const Account = {
     this.el('accOut').onclick = () => this.act('out');
     this.el('accSync').onclick = () => this.act('sync');
     this.el('accClose').onclick = () => this.close();
+    this.el('accForgot').onclick = () => this.act('forgot');
+    this.el('accResend').onclick = () => this.act('resend');
+    this.el('accResetGo').onclick = () => this.act('reset');
+    this.el('accResetBack').onclick = () => { this.mode = null; this.msg(''); this.render(); };
     this.el('acc').addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); this.close(); }
       if (e.key === 'Enter' && (e.target.id === 'accEmail' || e.target.id === 'accPass')) { e.preventDefault(); this.act('in'); }
+      if (e.key === 'Enter' && (e.target.id === 'accCode' || e.target.id === 'accNew')) { e.preventDefault(); this.act('reset'); }
       e.stopPropagation();
     });
   }

@@ -16,6 +16,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:'VT323',
 #acc button{font-family:'Press Start 2P',monospace;font-size:11px;background:#000;color:#fff;border:3px solid #fff;padding:10px 12px;margin:14px 10px 0 0;cursor:pointer}
 #acc button:hover,#acc button:focus{border-color:#ffb347;color:#ffb347;outline:none}
 #acc button:disabled{opacity:.4;cursor:wait}
+#acc button.link{border:none;padding:6px 0;color:#bdbdbd;text-decoration:underline;font-size:9px}
+#acc .hidden{display:none}
 #accStatus{color:#bdbdbd;line-height:1.1}
 #accMsg{min-height:30px;color:#ffb347;margin-top:14px;line-height:1.1}
 
@@ -29,8 +31,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:'VT323',
 #touch .tb{pointer-events:auto;position:absolute;border:3px solid rgba(255,255,255,.55);background:rgba(0,0,0,.4);color:#fff;font-family:inherit;border-radius:50%;touch-action:none;-webkit-tap-highlight-color:transparent}
 #touch .tb.on{background:rgba(255,138,42,.55);border-color:#ffb347}
 #touch .ok{right:0;bottom:46px;width:78px;height:78px;font-size:15px;border-color:#ffb347;color:#ffb347}
-#touch .back{right:88px;bottom:0;width:66px;height:66px;font-size:9px}
-#touch .run{right:94px;bottom:82px;width:58px;height:58px;font-size:8px}
+#touch .back{right:86px;bottom:0;width:70px;height:70px;font-size:8px;letter-spacing:-1px;padding:0;white-space:nowrap}
+#touch .run{right:92px;bottom:82px;width:64px;height:64px;font-size:7px;letter-spacing:-1px;padding:0;white-space:nowrap}
 #touch .pause{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px}
 #touch .pause i{display:block;width:7px;height:20px;background:#fff}
 #nameBox{position:fixed;left:50%;top:30%;transform:translateX(-50%);display:flex;gap:8px;z-index:8}
