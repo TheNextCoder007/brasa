@@ -217,7 +217,7 @@ const World = {
     if (EXIT_CH.includes(c)) {
       const ex = (A.exits && A.exits[c]) || (c === 'E' && A.next ? { to: A.next, at: '<' } : null);
       if (ex && (!ex.cond || ex.cond(this.f, this))) return this.run(() => this.go(ex.to, ex.at));
-      if (ex && ex.blocked) return this.run(() => ex.blocked(this));
+      if (ex) return this.run(() => ex.blocked ? ex.blocked(this) : say('narr', '(Ainda não dá pra passar por aqui. Falta alguma coisa.)'));
       return;
     }
     for (const e of this.ents) if (e.type === 'warp' && e.tx === tx && e.ty === ty) { if (!e.cond || e.cond(this.f, this)) return this.run(() => this.go(e.to, e.at)); if (e.blocked) return this.run(() => e.blocked(this)); }

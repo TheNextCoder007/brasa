@@ -579,7 +579,7 @@ AREAS.torre2 = {
 };
 AREAS.torre3 = {
   name: 'O Topo da Torre', music: 'clock', theme: 'torre', count: false,
-  map: carve(26, 20, m => { m.f(2, 3, 23, 17); m.f(3, 17, 5, 17, '-'); m.s(4, 17, 'd'); m.f(4, 10, 21, 10, '1'); m.f(9, 4, 17, 8, '~'); m.s(13, 5, 'g'); m.pts([[2, 3], [23, 3], [2, 15], [23, 15]], '|'); m.s(20, 14, 'S'); }),
+  map: carve(26, 20, m => { m.f(2, 3, 23, 17); m.f(3, 17, 5, 17, '-'); m.s(4, 17, 'd'); m.f(2, 10, 23, 10, '1'); m.f(9, 4, 17, 8, '~'); m.s(13, 5, 'g'); m.pts([[2, 3], [23, 3], [2, 15], [23, 15]], '|'); m.s(20, 14, 'S'); }),
   exits: {},
   ents: {
     d: { type: 'warp', to: 'torre2', at: 'u', floor: '-' },

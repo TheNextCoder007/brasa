@@ -2,6 +2,11 @@
 
 Só a versão mais nova fica disponível pra baixar, em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest) ou no site https://brasa-jogo.vercel.app. As anteriores ficam aqui só como histórico. As versões 0.x foram as de teste, antes do jogo ficar pronto.
 
+## v1.0.2
+- Corrigido: no fim do Porão, a porta pra Costuraria podia nunca abrir, e o jogo travava ali.
+- Se você chegar na porta sem a foto do ralo, agora o Álbum avisa o que falta.
+- Corrigido: no topo da Torre, dava pra passar do lado da cena da luta final sem ela começar.
+
 ## v1.0.1
 - ESQUECI A SENHA na tela da nuvem: chega um e-mail pra trocar a senha.
 - No celular, os textos não saem mais dos botões quando a fonte do Android está aumentada.

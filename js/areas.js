@@ -180,12 +180,17 @@ AREAS.porao = {
     m.s(36, 7, 'k'); m.s(42, 8, 'd'); m.s(45, 11, 'y'); m.s(33, 12, 'h'); m.s(39, 11, 't');
     m.f(29, 20, 31, 22); m.f(4, 21, 28, 22); m.f(4, 23, 5, 24); m.f(4, 24, 47, 25); m.f(46, 19, 49, 23); m.s(50, 19, '>'); m.s(50, 20, '>');
     m.pts([[12, 21], [18, 22], [24, 21], [10, 24], [17, 25], [23, 24], [30, 25], [36, 24], [41, 25]], 'o');
-    m.s(30, 21, 's'); m.s(30, 20, '1'); m.s(31, 20, '1'); m.s(48, 21, '2'); m.s(49, 21, '2'); m.s(47, 21, '2');
+    m.s(30, 21, 's'); m.s(30, 20, '1'); m.s(31, 20, '1'); m.f(46, 21, 49, 21, '2');
     m.s(30, 19, 'F'); m.s(31, 19, 'F'); m.s(29, 19, '#'); m.s(20, 21, 'g');
   }),
-  exits: { '^': { to: 'sotao', at: 'v' }, '>': { to: 'costuraria', at: '<', cond: f => f.chase === 2 } },
+  exits: { '^': { to: 'sotao', at: 'v' }, '>': { to: 'costuraria', at: '<', cond: f => f.chase === 2, blocked: W => AREAS.porao.porta(W) } },
   doors: { F: { style: 'tralha', open: f => !!f.porao_seco, on: async W => say('narr', ['(Uma grade de ferro. Do outro lado, um túnel estreito: a lavanderia antiga.)', '(A grade está presa na lama. Com essa água toda, não tem jeito de abrir.)']) } },
   mods(f) { if (!f.porao_seco) return []; const out = []; for (let y = 10; y <= 19; y++) for (let x = 5; x <= 28; x++) if (this.map[y][x] === '$') out.push([x, y, (x * 7 + y) % 3 ? ',' : '.']); return out; },
+  async porta(W) {
+    if (W.f.chase === 1) return AREAS.porao.trig['2'](W);
+    await say('narr', ['(A porta da lavanderia. Emperrada.)', '(O Álbum se mexe debaixo do seu braço.)']);
+    await say('album', ['Espera! A gente não pode ir embora ainda.', 'Quando a água baixou, eu vi uma coisa brilhando na grade do ralo. Lá no meio, onde era o lago.', 'Eu acho que é uma das minhas fotos!']);
+  },
   after(W) { pipeEnts(W, PIPES, 'pipes', 37, 6, (W2, i) => AREAS.porao.rot(W2, i)); },
   async rot(W, i) {
     const f = W.f; if (f.porao_seco) return say('narr', '(Os canos estão firmes. A água corre direitinho pro ralo.)');
@@ -245,6 +250,10 @@ AREAS.porao = {
     y: { type: 'enemy', enemy: 'meia' }
   },
   trig: {
+    '1': async W => {
+      const f = W.f; if (f.ralo || f.ralo_aviso) return; f.ralo_aviso = 1;
+      await titaSay(W, ['Ei, peraí! E aquela coisa brilhando no ralo?', 'Fica lá em cima, no meio de onde era o lago. Vamos ver antes de ir embora!']);
+    },
     '2': async W => {
       const f = W.f; if (f.chase !== 1) return;
       f.chase = 2; W.refresh(); Sound.sfx('door'); FX.shake(3, 0.3); Ach.give('fuga');
