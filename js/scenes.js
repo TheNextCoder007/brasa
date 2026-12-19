@@ -24,10 +24,28 @@ const Boot = {
 };
 
 // ---------- título
+// ---------- aviso de versão nova (só na versão de PC)
+const GAME_VERSION = '1.2.0';
+function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
+const Updater = {
+  desktop: /Electron/i.test(navigator.userAgent), checked: false, latest: null, url: null, notes: '',
+  async check() {
+    if (!this.desktop || this.checked) return; this.checked = true;
+    for (const src of ['https://brasa-jogo.vercel.app/version.json', 'https://thenextcoder007.github.io/brasa/version.json']) {
+      try {
+        const r = await fetch(src + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue;
+        const j = await r.json();
+        if (j.version && cmpVer(j.version, GAME_VERSION) > 0) { this.latest = j.version; this.url = j.url || 'https://github.com/TheNextCoder007/brasa/releases/latest'; Sound.sfx('lvl'); }
+        return;
+      } catch (e) { }
+    }
+  },
+  open() { if (this.url) window.open(this.url, '_blank'); },
+};
 const Title = {
   sel: 0, t: 0, hasSave: false, loading: false, msg: '', confirm: null,
-  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'CONQUISTAS', 'OPÇÕES', 'CRÉDITOS']; if (window.__installPrompt) L.push('INSTALAR'); return L; },
-  enter() { this.t = 0; this.loading = false; this.msg = ''; this.confirm = null; this.sel = 0; Sound.play('title'); this.refresh(); },
+  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'CONQUISTAS', 'OPÇÕES', 'CRÉDITOS']; if (Updater.latest) L.push('BAIXAR v' + Updater.latest); if (window.__installPrompt) L.push('INSTALAR'); return L; },
+  enter() { this.t = 0; this.loading = false; this.msg = ''; this.confirm = null; this.sel = 0; Sound.play('title'); this.refresh(); Updater.check(); },
   async refresh() {
     const loc = Save.readLocal() || Save.readLocal('brasa_save_guest');
     this.hasSave = !!loc; this.ending = loc && loc.ending;
@@ -62,6 +80,7 @@ const Title = {
     else if (i === 3) { Sound.sfx('ok'); Game.set(new AchScreen()); }
     else if (i === 4) { Sound.sfx('ok'); Game.set(new Options()); }
     else if (i === 5) { Sound.sfx('ok'); Game.set(new Credits(null)); }
+    else if (this.items()[i].startsWith('BAIXAR')) { Sound.sfx('ok'); Updater.open(); this.msg = 'Baixando no navegador... depois feche o jogo e abra o exe novo.'; }
     else { Sound.sfx('ok'); const pr = window.__installPrompt; window.__installPrompt = null; if (pr) { pr.prompt(); } this.sel = 0; }
   },
   draw() {
@@ -76,7 +95,7 @@ const Title = {
     text('uma história sobre o que a gente esquece', 320, 186, { size: 26, c: '#b8a090', align: 'center' });
     if (this.ending) text(this.ending === 'calor' ? '★ final: calor' : this.ending === 'cinzas' ? '✦ final: cinzas' : '✧ final: brasa', 320, 210, { size: 22, c: this.ending === 'calor' ? '#ffd24a' : '#777', align: 'center' });
     this.items().forEach((s, i) => {
-      const y = 240 + i * 28, dim = i === 0 && !this.hasSave, on = i === this.sel;
+      const y = 236 + i * 26, dim = i === 0 && !this.hasSave, on = i === this.sel;
       text(s, 320, y, { size: 14, ps: true, c: dim ? '#555' : on ? '#ffb347' : '#fff', align: 'center' });
       if (on) { setFont(14, true); const w = ctx.measureText(s).width; drawEmber(320 - w / 2 - 22, y + 7, 2, t); }
     });
@@ -84,7 +103,8 @@ const Title = {
     text(cloud, 320, 432, { size: 22, c: '#777', align: 'center' });
     text('um jogo de THE NEXT ONE', 10, 456, { size: 20, c: '#6a5040' });
     const ag = ACH_LIST.filter(a => Ach.has(a.id)).length; if (ag) text(`★ ${ag}/${ACH_LIST.length}`, 630, 8, { size: 22, c: '#8a7030', align: 'right' });
-    text('v1.1.1', 630, 456, { size: 20, c: '#333', align: 'right' });
+    text('v' + GAME_VERSION, 630, 456, { size: 20, c: '#333', align: 'right' });
+    if (Updater.latest) { const p = 0.6 + Math.sin(t * 4) * 0.4; ctx.globalAlpha = p; text(`★ NOVA VERSÃO v${Updater.latest} DISPONÍVEL!`, 10, 8, { size: 22, c: '#7affb0' }); ctx.globalAlpha = 1; text('escolha BAIXAR no menu', 10, 28, { size: 20, c: '#4a9a70' }); }
     if (this.msg) text(this.msg, 320, 410, { size: 22, c: '#ffb347', align: 'center' });
     if (this.confirm) {
       uiBox(110, 180, 420, 130); text('Começar do zero?', 320, 198, { size: 30, align: 'center' });

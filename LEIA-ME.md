@@ -12,8 +12,10 @@ ou **apagado** (GOLPE). Suas escolhas e as lembranças que você encontra decide
 
 ## Baixar / instalar
 
-- **PC (Windows):** baixe o `BRASA-1.1.1.exe` em https://github.com/TheNextCoder007/brasa/releases/latest. Não precisa instalar, é só abrir. (O Windows pode avisar "aplicativo não reconhecido" porque o exe não é assinado: clique em *Mais informações → Executar assim mesmo*.) F11 = tela cheia.
+- **PC (Windows):** baixe o `BRASA-1.2.0.exe` em https://github.com/TheNextCoder007/brasa/releases/latest. Não precisa instalar, é só abrir. (O Windows pode avisar "aplicativo não reconhecido" porque o exe não é assinado: clique em *Mais informações → Executar assim mesmo*.) F11 = tela cheia.
 - **Celular (Android/iPhone):** abra https://brasa-jogo.vercel.app no navegador e use **Instalar app** / **Adicionar à tela inicial**. Vira um app com ícone, em tela cheia, e funciona até offline (a nuvem precisa de internet).
+- **Atualizações:** a versão de PC (a partir da 1.2.0) confere sozinha, ao abrir, se saiu versão nova. Se tiver, aparece um aviso no título e a opção **BAIXAR** no menu. Os saves continuam, porque ficam guardados no PC e na nuvem, não dentro do exe.
+- **Lançar uma versão nova:** mude a versão em `js/scenes.js` (GAME_VERSION) e em `desktop/package.json` (têm que ser iguais), rode `npm run dist` em `desktop/` (isso também atualiza o `version.json`), faça commit + push e crie a release `vX.Y.Z` no GitHub com o exe. É o `version.json` do site que avisa os jogadores.
 - **Gerar o exe de novo:** `cd desktop`, `npm install`, `npm run dist` → sai em `desktop/dist/`.
 
 ## Conquistas

@@ -1,5 +1,5 @@
 // BRASA — funciona offline: busca a versão nova quando há internet, usa a guardada quando não há.
-const CACHE = 'brasa-v1.1.1';
+const CACHE = 'brasa-v1.2.0';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/vendor/supabase.js', 'js/config.js', 'js/core.js', 'js/audio.js', 'js/cloud.js', 'js/gfx.js', 'js/data.js', 'js/achievements.js', 'js/areas.js', 'js/battle.js', 'js/world.js', 'js/scenes.js', 'js/main.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
