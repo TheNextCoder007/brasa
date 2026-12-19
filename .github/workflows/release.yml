@@ -101,14 +101,22 @@ jobs:
     needs: [check, windows, linux, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with: { path: src }
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
+      # novidades desta versão, tiradas do CHANGELOG.md
+      - run: |
+          awk -v v="## v${{ needs.check.outputs.v }}" 'index($0,v)==1{f=1;next} /^## /{f=0} f' src/CHANGELOG.md > novidades.md
+          { echo "## O que mudou"; cat novidades.md; echo; echo "[Todas as atualizações](https://github.com/TheNextCoder007/brasa/blob/main/CHANGELOG.md)"; echo; } > body.md
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.check.outputs.v }}
           name: BRASA v${{ needs.check.outputs.v }}
           make_latest: true
           files: dist/*
+          body_path: body.md
+          append_body: true
           body: |
             ## Baixar o BRASA v${{ needs.check.outputs.v }}
 
@@ -124,6 +132,19 @@ jobs:
             ⭐ Gostou? [Avalie o jogo](https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml) · 🐞 [Achou um bug?](https://github.com/TheNextCoder007/brasa/issues/new?template=bug.yml)
 
             *BRASA, um jogo de The Next One.*
+
+  limpar-antigas:
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - run: |
+          for t in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            [ "$t" = "v${{ needs.check.outputs.v }}" ] && continue
+            for a in $(gh release view "$t" --json assets -q '.assets[].name'); do gh release delete-asset "$t" "$a" -y; done
+            gh release edit "$t" --latest=false >/dev/null || true
+          done
 
   avisar-jogadores:
     needs: [check, release]

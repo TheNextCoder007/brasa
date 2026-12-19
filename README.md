@@ -36,6 +36,10 @@ Pelo caminho, você decide: **apagar** quem cruzar seu caminho, ou **conversar, 
 
 As versões instaladas avisam sozinhas quando sai uma versão nova.
 
+## Atualizações
+
+Veja tudo o que mudou em cada versão no [CHANGELOG.md](CHANGELOG.md). Só a versão mais nova fica disponível pra baixar.
+
 ## Controles
 
 | | Teclado | Mouse | Celular |
