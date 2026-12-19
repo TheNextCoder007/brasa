@@ -26,7 +26,7 @@ const Boot = {
 
 // ---------- título
 // ---------- aviso de versão nova (só na versão de PC)
-const GAME_VERSION = '3.0.0';
+const GAME_VERSION = '1.0.0';
 function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
 const Updater = {
   desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '', forced: false,

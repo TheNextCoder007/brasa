@@ -1,5 +1,5 @@
 'use strict';
-// ================= BATALHA 3.0: ataques combinados, chefes mais difíceis e a fase 2 do Pêndulo =================
+// ================= BATALHA 1.0: ataques combinados, chefes mais difíceis e a fase 2 do Pêndulo =================
 // mistura dois ataques num só (cada um com seu próprio relógio interno)
 function mixPat(a, b, o = {}) {
   const A = PAT[a], Bp = PAT[b];

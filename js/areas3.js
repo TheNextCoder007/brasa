@@ -1,5 +1,5 @@
 'use strict';
-// ================= ÁREAS 3.0 (parte 3): Beco, Quintal, Biblioteca, Cozinha, Torre e o quarto da Nina =================
+// ================= ÁREAS 1.0 (parte 3): Beco, Quintal, Biblioteca, Cozinha, Torre e o quarto da Nina =================
 
 // ===================================================== CAPÍTULO 7 — BECO DA CHUVA (rua, prédio e telhados)
 const LAMP_EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [1, 3]];

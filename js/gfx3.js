@@ -1,5 +1,5 @@
 'use strict';
-// ================= GRÁFICOS 3.0: pontes, abismos, escadas, temas e personagens novos =================
+// ================= GRÁFICOS 1.0: pontes, abismos, escadas, temas e personagens novos =================
 Object.assign(THEMES, {
   porao: { f1: '#2e3432', f2: '#282e2c', fl: '#1c2120', w1: '#0a0c0c', wf: '#4a524e', wf2: '#3a423e', rug1: '#3a4a46', rug2: '#4a5a56', style: 'tiles', wall: 'concrete', gr: '#3a5a3a', gr2: '#4a6a4a', liq: '#1a3040', liq2: '#3a6080', liquidAnim: true, bg: '#000' },
   espelhos: { f1: '#2a1e3a', f2: '#34264a', fl: '#1c1428', w1: '#0c0814', wf: '#8a9ab0', wf2: '#b8c8dc', rug1: '#5a2a6a', rug2: '#7a3a8a', style: 'checker', wall: 'mirror', gr: '#5a3a7a', gr2: '#7a5a9a', liq: '#1a1030', liq2: '#3a2a60', bg: '#05030a' }

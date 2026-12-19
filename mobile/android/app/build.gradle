@@ -3,7 +3,8 @@ apply plugin: 'com.android.application'
 // versão vem do GitHub Actions (-PbrasaVersion=1.3.0); a assinatura vem dos secrets do repositório
 def brasaVersion = project.findProperty('brasaVersion') ?: '0.0.1'
 def vp = brasaVersion.tokenize('.').collect { it as int }
-def brasaCode = vp[0] * 10000 + vp[1] * 100 + vp[2]
+// +100000: a numeração recomeçou na 1.0.0 (as de teste iam até 3.0.0), e o Android só aceita número maior
+def brasaCode = 100000 + vp[0] * 10000 + vp[1] * 100 + vp[2]
 
 android {
     namespace "com.thenextone.brasa"

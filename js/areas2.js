@@ -1,5 +1,5 @@
 'use strict';
-// ================= ÁREAS 3.0 (parte 2): Vila, Estação e Parque =================
+// ================= ÁREAS 1.0 (parte 2): Vila, Estação e Parque =================
 
 // ===================================================== CAPÍTULO 4 — VILA ESQUECIDA
 const DOM = { // a Câmara de Vereadores: cinco dominós que nunca concordam na ordem de quem fala

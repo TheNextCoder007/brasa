@@ -1,5 +1,5 @@
 'use strict';
-// ================= ÁREAS 3.0 (parte 1): ferramentas, Sótão, Porão e Costuraria =================
+// ================= ÁREAS 1.0 (parte 1): ferramentas, Sótão, Porão e Costuraria =================
 // Os mapas são "esculpidos": começa tudo vazio, você abre o chão e as paredes nascem sozinhas em volta.
 function carve(w, h, fn) {
   const g = []; for (let y = 0; y < h; y++) g.push(new Array(w).fill(' '));

@@ -1,6 +1,6 @@
 'use strict';
 // ================= NUVEM (Supabase) + SAVE =================
-// ERA: o jogo foi refeito na 3.0. Saves e conquistas de antes dela não valem mais (são apagados/ignorados uma vez).
+// ERA: o jogo foi refeito na 1.0 (as versões de teste iam até a 0.5.2). Saves e conquistas de antes dela não valem mais (são apagados/ignorados uma vez).
 const SAVE_ERA = 3;
 try {
   if (localStorage.getItem('brasa_era') !== String(SAVE_ERA)) {

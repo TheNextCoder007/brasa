@@ -1,5 +1,5 @@
 'use strict';
-// ================= HISTÓRIA 3.0: o Álbum, os retratos da vó, flashbacks, capítulos e o Saco =================
+// ================= HISTÓRIA 1.0: o Álbum, os retratos da vó, flashbacks, capítulos e o Saco =================
 Object.assign(SPK, {
   album: { name: 'Álbum', voice: { f: 240, w: 'tri', v: 0.12 }, portrait: 'album', ps: 4 },
   saco: { name: 'O Saco', voice: { f: 90, w: 'saw', v: 0.07 }, portrait: 'saco', ps: 3.5 },
