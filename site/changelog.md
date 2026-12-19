@@ -2,6 +2,10 @@
 
 Só a versão mais nova fica disponível pra baixar, em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest) ou no site https://brasa-jogo.vercel.app. As anteriores ficam aqui só como histórico.
 
+## v2.0.2
+- Os créditos agora contam que o BRASA é totalmente inspirado em UNDERTALE, de Toby Fox.
+- Saiu a opção INSTALAR do menu da versão de navegador.
+
 ## v2.0.1
 - Analógico novo no celular, no estilo dos jogos de celular: ele nasce onde você encosta o dedo, no lado esquerdo da tela, e a velocidade depende de quanto você arrasta. Encostar não faz andar.
 - Toque funcionando no jogo todo: diálogos, escolhas e o menu de pausa (itens, USAR/INFO/LARGAR, COISAS, LEMBRAR).

@@ -27,6 +27,10 @@ Pelo caminho, você decide: **apagar** quem cruzar seu caminho, ou **conversar, 
 
 🔥 **Site oficial:** https://brasa-oficial.vercel.app
 
+## Inspiração
+
+**BRASA é totalmente inspirado em [UNDERTALE](https://undertale.com), de Toby Fox.** As lutas de desviar dentro da caixa, a escolha de poupar em vez de lutar e os personagens estranhos e carinhosos nasceram do amor por esse jogo. BRASA é um jogo de fã, feito com respeito, e não tem ligação oficial com UNDERTALE. Se você ainda não jogou, jogue!
+
 ## Baixar
 
 | Sistema | Como jogar |

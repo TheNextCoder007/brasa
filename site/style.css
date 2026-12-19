@@ -136,6 +136,11 @@ h2 { font: 26px/1.4 var(--px); margin: 0 0 18px; color: var(--ember); text-shado
 .cast-say span::after { content: '▼'; font-size: 14px; margin-left: 10px; color: var(--ember); opacity: 0; }
 .cast-say.done span::after { opacity: 1; }
 
+/* ---------- inspiração ---------- */
+.homage-band { padding: 90px 0; background: #000; text-align: center; border-top: 4px solid #fff; }
+.homage-band h2 { color: var(--glow); text-shadow: 0 4px 0 #6a4a10; }
+.homage-band p { max-width: 58ch; margin: 0 auto; font-size: 26px; color: #e8dcc8; }
+
 /* ---------- baixar ---------- */
 .download { padding: 110px 0; background: var(--night); border-top: 4px solid #000; }
 .plats { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 20px; }
@@ -171,6 +176,7 @@ h2 { font: 26px/1.4 var(--px); margin: 0 0 18px; color: var(--ember); text-shado
 .foot .nx { width: 70px; display: block; margin: 0 auto 22px; }
 .foot .made { font-size: 28px; color: var(--bone); margin: 0 0 18px; }
 .foot .made b { color: var(--ember); font-weight: normal; }
+.foot .homage { margin: 0 auto 26px; max-width: 46ch; color: #cdbfd9; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 14px 36px; justify-content: center; margin: 0 0 30px; }
 .foot .fine { font-size: 18px; color: #5f5378; margin: 0; }
 
@@ -187,7 +193,7 @@ h2 { font: 26px/1.4 var(--px); margin: 0 0 18px; color: var(--ember); text-shado
 @media (max-width: 600px) {
   body { font-size: 22px; }
   h2 { font-size: 18px; }
-  .story, .places, .fights, .cast, .download, .log { padding: 80px 0; }
+  .story, .places, .fights, .cast, .download, .log, .homage-band { padding: 80px 0; }
   .map-grid, .plats { grid-template-columns: 1fr; }
   .shot.big { grid-template-columns: 1fr; gap: 0; }
   .actions { grid-template-columns: 1fr; }
