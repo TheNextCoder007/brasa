@@ -266,7 +266,7 @@ const TILE_CACHE = new Map();
 function tileCanvas(theme, kind, v) {
   const key = theme + ':' + kind + ':' + v; let c = TILE_CACHE.get(key); if (c) return c;
   c = mkCanvas(32, 32); const old = P.g; P.g = c.getContext('2d'); P.at(0, 0, 2);
-  drawTileArt(THEMES[theme], kind, v); P.g = old; TILE_CACHE.set(key, c); return c;
+  const th = THEMES[theme]; if (!(TILE_ART[kind] && TILE_ART[kind](th, v))) drawTileArt(th, kind, v); P.g = old; TILE_CACHE.set(key, c); return c;
 }
 function drawFloor(th, v) {
   P.r(0, 0, 16, 16, th.f1);
@@ -275,6 +275,7 @@ function drawFloor(th, v) {
     case 'fabric': for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + y * 3) % 4 === 0) P.px(x, y, th.f2); if (v === 2) { P.r(3, 8, 6, 1, th.fl); for (let i = 0; i < 6; i += 2) P.px(3 + i, 7, th.fl); } break;
     case 'tiles': P.r(0, 0, 16, 1, th.fl); P.r(0, 8, 16, 1, th.fl); P.r(0, 0, 1, 16, th.fl); P.r(8, 0, 1, 16, th.fl); if (v === 2) P.r(2, 2, 5, 5, th.f2); if (v === 3) P.r(10, 10, 4, 4, th.f2); break;
     case 'cobble': P.r(0, 0, 16, 16, th.fl); P.e(4, 4, 3, 2, th.f1); P.e(11, 3, 3, 2, th.f2); P.e(3, 11, 3, 2, th.f2); P.e(11, 11, 4, 3, th.f1); P.e(7, 7, 2, 1, th.f1); if (v % 2) P.px(10, 10, '#3a4a6a'); break;
+    default: if (FLOOR_STYLES[th.style]) FLOOR_STYLES[th.style](th, v); break;
     case 'brass': P.r(0, 0, 16, 1, th.fl); P.r(0, 0, 1, 16, th.fl); for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) P.px(x, y, '#8a7040'); if (v === 3) P.ring(8, 8, 4, th.f2); break;
   }
 }
@@ -288,6 +289,7 @@ function drawTileArt(th, kind, v) {
       else if (th.style === 'fabric') { for (let x = 1; x < 16; x += 5) P.r(x, 0, 2, 16, th.wf2); for (let y = 3; y < 14; y += 5) P.px((y * 3) % 16, y, '#c8a0d8'); }
       else if (th.style === 'tiles') { P.r(0, 6, 16, 3, th.wf2); P.r(0, 7, 16, 1, '#5a8a7a'); }
       else if (th.style === 'cobble') { for (let y = 0; y < 14; y += 4) { P.r(0, y + 3, 16, 1, th.wf2); P.r(((y / 4) % 2) * 6 + 3, y, 1, 3, th.wf2); P.r(((y / 4) % 2) * 6 + 11, y, 1, 3, th.wf2); } }
+      else if (WALL_STYLES[th.style]) WALL_STYLES[th.style](th, v);
       else { P.r(0, 3, 16, 1, th.wf2); P.r(0, 10, 16, 1, th.wf2); P.px(3, 6, '#a88a50'); P.px(12, 6, '#a88a50'); }
       P.r(0, 0, 16, 1, th.w1); P.r(0, 14, 16, 2, th.wf2); P.r(0, 15, 16, 1, th.w1); break;
     case 'floor': drawFloor(th, v); break;
@@ -329,12 +331,3 @@ const DECOR = {
     '|': (x, y) => { P.at(x - 9, y - 62, 2); P.r(1, 0, 8, 31, '#6a5432'); P.r(2, 0, 2, 31, '#8a7040'); P.r(0, 0, 10, 2, '#544228'); P.r(0, 29, 10, 2, '#544228'); }
   }
 };
-function drawDoor(theme, x0, y0, n) {
-  if (theme === 'costuraria') {
-    P.at(x0, y0, 2); P.r(0, 0, 16, 16, '#5b3a7a'); for (let i = 1; i < 16; i += 3) P.r(i, 0, 1, 16, '#4a2a66'); P.r(0, 0, 16, 2, '#3a2050');
-    for (let k = 0; k < 3; k++) { P.r(3 + k * 4, 7, 3, 2, '#1a0a20'); if (k < n) P.c(4 + k * 4, 8, 1, '#ffd24a'); }
-  } else {
-    P.at(x0, y0, 2); P.r(0, 0, 16, 16, '#4a5058'); P.r(1, 1, 14, 14, '#5a626c'); P.r(2, 2, 12, 4, '#3a3a40');
-    P.r(4, 3, 8, 2, Math.sin(Clock.t * 4) > 0 ? '#ff3a2a' : '#6a1a14'); P.r(12, 9, 2, 2, '#c8c8c8');
-  }
-}

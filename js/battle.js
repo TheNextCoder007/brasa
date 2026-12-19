@@ -343,14 +343,14 @@ class Battle {
       case 'dodge': this.updDodge(dt); break;
       case 'sparing':
         this.spT += dt;
-        if (this.spT > 1.2) { this.gone = true; this.state = 'x'; this.say([`• Você poupou ${E.name}.`, '• Ganhou 0 CINZA.'], () => this.finish('spare')); }
+        if (this.spT > 1.2) { this.gone = true; this.state = 'x'; const g = E.gold || Math.round(E.exp * 0.8); Save.d.gold = (Save.d.gold || 0) + g; if (Save.d.gold >= 300) Ach.give('rico'); this.say([`• Você poupou ${E.name}.`, `• Ganhou 0 CINZA e ${g} FICHAS.`], () => this.finish('spare')); }
         break;
       case 'dying':
         this.dyT += dt; this.cut = Math.min(1, this.dyT / 1.3);
         if (Math.random() < 0.9) for (let i = 0; i < 3; i++) this.parts.push({ x: this.ex + U.rand(-60, 60), y: this.ey - 90 + this.cut * 180, vx: U.rand(-20, 40), vy: U.rand(-90, -30), life: U.rand(0.6, 1.2), c: U.pick(['#777', '#999', '#555', '#bbb']), s: 2, ash: true });
         if (this.dyT > 1.6) {
           this.gone = true; this.state = 'x'; const up = Save.gainExp(E.exp);
-          const lines = [`• ${E.name} virou cinzas.`, `• Ganhou ${E.exp} CINZA.`]; if (up) { lines.push(`• Seu LV subiu para ${Save.d.lv}. Você se sente... mais forte?`); Sound.sfx('lvl'); }
+          const g = Math.round((E.gold || E.exp) * 0.5); Save.d.gold = (Save.d.gold || 0) + g; const lines = [`• ${E.name} virou cinzas.`, `• Ganhou ${E.exp} CINZA e ${g} FICHAS.`]; if (up) { lines.push(`• Seu LV subiu para ${Save.d.lv}. Você se sente... mais forte?`); Sound.sfx('lvl'); }
           this.say(lines, () => this.finish('kill'));
         }
         break;

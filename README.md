@@ -12,13 +12,16 @@
 
 ---
 
-Você acorda no **Avesso**, o lugar para onde vão as coisas esquecidas, com uma brasa no peito. Com a Tita, uma mariposa que não cala a boca, você atravessa o sótão, a costuraria, a estação de rádio e o beco da chuva até a Torre do Relógio.
+Você acorda no **Avesso**, o lugar para onde vão as coisas esquecidas, com uma brasa no peito. Com a Tita, uma mariposa que não cala a boca, você atravessa 10 lugares, de uma vila inteira de coisas esquecidas a um quintal congelado e uma biblioteca que sussurra, até a Torre do Relógio.
 
 Pelo caminho, você decide: **apagar** quem cruzar seu caminho, ou **conversar, entender e poupar**. O jogo lembra de tudo, e são **3 finais**.
 
-- 4 chefes, cada um com uma mecânica própria: agulhas e linhas, som que empurra, luta no escuro, ponteiros que giram
+- 6 chefes, cada um com uma mecânica própria: agulhas e linhas, som que empurra, caixinha de surpresas, luta no escuro, traças na biblioteca, ponteiros que giram
+- um puzzle diferente em cada área: caixas, campo de alfinetes, dominós, antenas, carrossel, postes, lago de gelo, letras, receita da vó, relógio
+- uma vila com lojas, correio e prefeitura, missões opcionais e mais de 20 personagens pra conversar
+- 6 páginas de diário escondidas e um quarto secreto
 - lutas de desviar em tempo real, com o sistema de **GOLPE / GESTO / BOLSO / CALMA**
-- 18 conquistas, algumas secretas
+- 38 conquistas, algumas secretas
 - save na nuvem com login: comece no PC e continue no celular
 - pixel art e música feitas 100% em código
 

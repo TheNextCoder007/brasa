@@ -13,7 +13,7 @@ const Embers = {
 const Boot = {
   t: 0, mouse: true,
   enter() { this.t = 0; },
-  update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || Mouse.tap()) { Sound.unlock(); Sound.sfx('ok'); Game.set(Title); } },
+  update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || Mouse.tap()) { Sound.unlock(); Sound.sfx('ok'); startFullscreen(); Game.set(Title); } },
   draw() {
     Embers.draw();
     text('THE NEXT ONE apresenta', 320, 120, { size: 12, ps: true, c: '#8a6a50', align: 'center' });
@@ -25,7 +25,7 @@ const Boot = {
 
 // ---------- título
 // ---------- aviso de versão nova (só na versão de PC)
-const GAME_VERSION = '1.3.0';
+const GAME_VERSION = '2.0.0';
 function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
 const Updater = {
   desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '',
@@ -42,9 +42,13 @@ const Updater = {
   },
   open() { if (this.url) openURL(this.url); },
 };
+// começa em tela cheia (no navegador precisa de um toque/tecla; no PC a janela já abre cheia)
+function startFullscreen() { if (Updater.desktop || Updater.android) return; try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); } catch (e) { } }
+function quitGame() { try { if (Updater.android && Capacitor.Plugins && Capacitor.Plugins.App) return Capacitor.Plugins.App.exitApp(); } catch (e) { } window.close(); }
 const Title = {
   mouse: true, sel: 0, t: 0, hasSave: false, loading: false, msg: '', confirm: null,
-  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'EXTRAS', 'OPÇÕES']; if (Updater.latest) L.push('BAIXAR v' + Updater.latest); if (window.__installPrompt) L.push('INSTALAR'); return L; },
+  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'EXTRAS', 'OPÇÕES']; if (Updater.latest) L.push('BAIXAR v' + Updater.latest); if (window.__installPrompt) L.push('INSTALAR'); if (Updater.desktop || Updater.android) L.push('SAIR'); return L; },
+  step() { return this.items().length > 6 ? 22 : 26; },
   enter() { this.t = 0; this.loading = false; this.msg = ''; this.confirm = null; this.sel = 0; Sound.play('title'); this.refresh(); Updater.check(); },
   async refresh() {
     const loc = Save.readLocal() || Save.readLocal('brasa_save_guest');
@@ -66,7 +70,7 @@ const Title = {
     const n = this.items().length;
     if (Input.p('up')) { this.sel = (this.sel + n - 1) % n; Sound.sfx('move'); }
     if (Input.p('down')) { this.sel = (this.sel + 1) % n; Sound.sfx('move'); }
-    if (Mouse.menu(n, i => [170, 232 + i * 26, 300, 26], i => { if (i !== this.sel) { this.sel = i; Sound.sfx('move'); } }) >= 0) return this.pick();
+    if (Mouse.menu(n, i => [170, 232 + i * this.step(), 300, this.step()], i => { if (i !== this.sel) { this.sel = i; Sound.sfx('move'); } }) >= 0) return this.pick();
     if (Input.p('z')) this.pick();
   },
   async pick() {
@@ -76,12 +80,13 @@ const Title = {
       Sound.sfx('ok'); this.loading = true; this.msg = Cloud.user ? 'Buscando seu save na nuvem...' : 'Carregando...';
       const d = await Save.best(); this.loading = false;
       if (!d) { this.msg = 'Nenhum save encontrado.'; return; }
-      Save.d = d; if (!d.flags) d.flags = {}; Ach.merge(d.ach);
+      Save.d = Save.norm(d); Ach.merge(d.ach);
       await FX.fadeTo(1, 0.5); World.reset(); World.load(d.area || 'sotao', 'save'); Game.set(World); World.begin(); FX.fadeTo(0, 0.5);
     } else if (i === 1) { Sound.sfx('ok'); if (this.hasSave) this.confirm = { i: 0 }; else Game.set(new NameEntry()); }
     else if (i === 2) { Sound.sfx('ok'); Account.open(); }
     else if (i === 3) { Sound.sfx('ok'); Game.set(new Extras()); }
     else if (i === 4) { Sound.sfx('ok'); Game.set(new Options()); }
+    else if (this.items()[i] === 'SAIR') { Sound.sfx('back'); await FX.fadeTo(1, 0.3); quitGame(); }
     else if (this.items()[i].startsWith('BAIXAR')) { Sound.sfx('ok'); Updater.open(); this.msg = 'Baixando no navegador... depois feche o jogo e abra o exe novo.'; }
     else { Sound.sfx('ok'); const pr = window.__installPrompt; window.__installPrompt = null; if (pr) { pr.prompt(); } this.sel = 0; }
   },
@@ -97,7 +102,7 @@ const Title = {
     text('uma história sobre o que a gente esquece', 320, 186, { size: 26, c: '#b8a090', align: 'center' });
     if (this.ending) text(this.ending === 'calor' ? '★ final: calor' : this.ending === 'cinzas' ? '✦ final: cinzas' : '✧ final: brasa', 320, 210, { size: 22, c: this.ending === 'calor' ? '#ffd24a' : '#777', align: 'center' });
     this.items().forEach((s, i) => {
-      const y = 236 + i * 26, dim = i === 0 && !this.hasSave, on = i === this.sel;
+      const y = 236 + i * this.step(), dim = i === 0 && !this.hasSave, on = i === this.sel;
       text(s, 320, y, { size: 14, ps: true, c: dim ? '#555' : on ? '#ffb347' : '#fff', align: 'center' });
       if (on) { setFont(14, true); const w = ctx.measureText(s).width; drawEmber(320 - w / 2 - 22, y + 7, 2, t); }
     });
@@ -246,6 +251,7 @@ const ART = {
   ember(t) { glow(320, 150, 120, '255,140,40', 0.35); drawEmber(320, 150, 6, t); },
   ash(t) { for (let i = 0; i < 40; i++) { ctx.fillStyle = '#555'; ctx.fillRect(140 + ((i * 53) % 360), 60 + ((i * 29 + t * 20) % 200), 3, 3); } drawEmber(320, 150, 5, 0, true); },
   window(t) { P.at(120, 40, 4); P.r(0, 0, 100, 55, '#2a1e16'); P.r(30, 6, 40, 34, '#ffe9b0'); P.r(32, 8, 36, 30, '#8ac8f0'); P.c(58, 18, 5, '#fff3c0'); P.r(49, 6, 2, 34, '#2a1e16'); P.r(30, 22, 40, 2, '#2a1e16'); P.r(26, 40, 48, 3, '#4a3020'); SPR.tita(120 + 48 * 4 + Math.sin(t) * 30, 40 + 20 * 4 + Math.cos(t * 1.3) * 10, 3, t); },
+  friends2(t) { ctx.fillStyle = '#1a1424'; ctx.fillRect(120, 40, 400, 220); ctx.save(); ctx.beginPath(); ctx.rect(120, 40, 400, 220); ctx.clip(); SPR.mola(220, 170, 1.6, t, { calm: true }); SPR.traca(330, 150, 1.6, t, { calm: true }); SPR.pipa(440, 110, 3, t); ctx.restore(); },
   friends(t) { P.at(120, 40, 4); P.r(0, 0, 100, 55, '#1a1424'); ctx.save(); ctx.beginPath(); ctx.rect(120, 40, 400, 220); ctx.clip(); SPR.agulha(210, 160, 2, t, { calm: true }); SPR.dj(320, 160, 2, t, { calm: true }); SPR.sombrinha(430, 160, 2, t, { calm: true }); ctx.restore(); }
 };
 class Slides {
@@ -300,7 +306,7 @@ class GameOver {
       if (this.i === 1) return Game.set(Title);
       Ach.give('apagou'); const name = Save.d.name, d = Save.readLocal();
       FX.fade = 1;
-      if (d && d.name) { Save.d = d; Ach.persist(); World.reset(); World.load(d.area || 'sotao', 'save'); }
+      if (d && d.name) { Save.d = Save.norm(d); Ach.persist(); World.reset(); World.load(d.area || 'sotao', 'save'); }
       else { Save.d = Save.fresh(name); World.reset(); World.load('sotao'); }
       Game.set(World); World.begin(); FX.fadeTo(0, 0.6);
     }
@@ -321,8 +327,8 @@ class Credits {
   constructor(endTitle) { this.end = endTitle; this.y = H; this.t = 0; }
   enter() { Sound.play(this.end && this.end.includes('CINZAS') ? 'gameover' : 'ending'); }
   lines() {
-    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— CRIADO POR —', '', 'THE NEXT ONE', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Sombrinha', 'Pêndulo', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', '— AGRADECIMENTO ESPECIAL —', '', 'você, por lembrar de jogar', '', ''];
-    if (Save.d && this.end) { L.push(`${Save.d.name} — LV ${Save.d.lv}`, `poupados: ${Save.d.spares}   •   apagados: ${Save.d.kills}`, `lembranças: ${Save.d.mems.length}/4`, '', this.end, ''); }
+    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— CRIADO POR —', '', 'THE NEXT ONE', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Seu Mola', 'Sombrinha', 'Dona Traça', 'Pêndulo', '', 'Nina', '', 'Zé Lampião • Selo • Pipa • Prefeita Bússola', 'Cofrinho • Seu Filtro • Dona Chaleira • Ioiô', 'Duque, Terno e Quina • Bola Murcha • Cavalinho', 'Pinguim de Geladeira • Seu Neve • Óculos Perdido • Seu Forno', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', '— AGRADECIMENTO ESPECIAL —', '', 'você, por lembrar de jogar', '', ''];
+    if (Save.d && this.end) { L.push(`${Save.d.name} — LV ${Save.d.lv}`, `poupados: ${Save.d.spares}   •   apagados: ${Save.d.kills}`, `lembranças: ${Save.d.mems.length}/4   •   diário: ${(Save.d.pages || []).length}/6`, '', this.end, ''); }
     L.push('', '', 'Obrigado por lembrar.');
     return L;
   }

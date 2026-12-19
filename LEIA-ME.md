@@ -5,7 +5,12 @@
 Um RPG 2D de história, em pixel-art, feito para rodar no navegador.
 Você acorda no **Avesso**, o lugar para onde vai tudo que foi esquecido. No seu peito tem uma brasa,
 a última coisa quente lá embaixo. Com a Tita, uma mariposa que jura que não come roupa, você atravessa
-a Costuraria, a Estação Fantasma e o Beco da Chuva até a Torre do Relógio.
+10 lugares até a Torre do Relógio: o Sótão, a Costuraria, a Vila Esquecida (com loja, correio e prefeitura),
+a Estação Fantasma, o Parque Parado, o Beco da Chuva, o Quintal Congelado, a Biblioteca Sussurrante
+e a Cozinha da Vó. Cada lugar tem um puzzle próprio, gente pra conversar e segredos escondidos.
+
+Tem 6 chefes, missões opcionais (as cartas do Selo, a Pipa perdida), lojas com FICHAS, 6 páginas
+de diário escondidas atrás de paredes falsas e um quarto secreto na Torre.
 
 Nas lutas, você controla a brasa e desvia dos ataques. Cada inimigo pode ser **acalmado** (GESTO → CALMA)
 ou **apagado** (GOLPE). Suas escolhas e as lembranças que você encontra decidem um dos **3 finais**.
@@ -24,7 +29,7 @@ ou **apagado** (GOLPE). Suas escolhas e as lembranças que você encontra decide
 
 ## Conquistas
 
-São 18 (algumas secretas). Ficam salvas no aparelho e vão junto com o save da nuvem. Veja em **CONQUISTAS** no menu.
+São 38 (algumas secretas). Ficam salvas no aparelho e vão junto com o save da nuvem. Veja em **CONQUISTAS** no menu.
 
 ## Como jogar
 
@@ -34,7 +39,9 @@ São 18 (algumas secretas). Ficam salvas no aparelho e vão junto com o save da 
 | Z / Enter | confirmar / falar |
 | X / Shift | voltar • segurar: correr no mapa e **encolher a brasa** nas lutas |
 | C / Esc | menu |
-| F4 | tela cheia |
+| F4 / F11 | tela cheia (o jogo já abre em tela cheia) |
+
+No título, **SAIR** fecha o jogo (no PC e no Android).
 
 No celular aparecem botões na tela.
 
@@ -88,10 +95,13 @@ js/config.js      chaves do Supabase
 js/core.js        canvas, controles, texto, pintor de pixel-art
 js/audio.js       sintetizador chiptune e todas as músicas
 js/cloud.js       login, nuvem e save
-js/gfx.js         todos os personagens, chefes e cenários (pixel-art em código)
+js/gfx.js         personagens, chefes e cenários (pixel-art em código)
+js/gfx2.js        cenários novos, puzzles e o elenco da versão 2
 js/data.js        itens, lembranças, inimigos, chefes e falas
+js/data2.js       itens, coisas de missão, diário, inimigos e chefes novos
 js/areas.js       mapas, NPCs e roteiro de cada área
-js/battle.js      sistema de batalha e todos os ataques
+js/battle.js      sistema de batalha e ataques
+js/battle2.js     ataques novos (parque, quintal, biblioteca, cozinha, Seu Mola, Dona Traça)
 js/world.js       exploração, diálogo, menus e lareiras (save)
 js/scenes.js      título, nome, opções, cenas, game over e créditos
 js/main.js        loop principal

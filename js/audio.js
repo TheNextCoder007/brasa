@@ -70,6 +70,30 @@ const TRACKS = {};
   // --- chefe final (Pêndulo)
   const fC = ['Em', 'C', 'D', 'B', 'Em', 'C', 'Am', 'B'];
   TRACKS.final = T(160, [ch('p25', .075, seq('E5:2 G5:2 B5:2 E6:2 D6:2 B5:2 G5:2 B5:2 | C6:4 B5:2 G5:2 E5:4 G5:4 | D5:2 F#5:2 A5:2 D6:2 C6:2 A5:2 F#5:4 | D#5:4 F#5:4 B5:8 | E5:2 B4:2 E5:2 G5:2 F#5:2 E5:2 D5:2 E5:2 | C5:4 E5:4 G5:4 C6:4 | A5:4 G5:2 E5:2 C5:4 E5:4 | D#5:2 F#5:2 A5:2 B5:2 D#6:8')), ch('p12', .035, arp(fC, 16, 4, 1, [0, 1, 2, 3, 2, 1]), { env: 'pluck' }), ch('tri', .17, bass(fC, 16, 2, [[0, 1], [null, 1], [12, 1], [0, 1]])), ch('drum', .13, seq(rep('k:2 h:1 h:1 s:2 h:2 k:2 k:1 h:1 s:2 o:2', 8)))]);
+  // --- vila (praça, forró de cidade pequena)
+  const vC = ['G', 'C', 'D', 'G', 'Em', 'C', 'D', 'D'];
+  TRACKS.vila = T(116, [ch('p25', .07, seq('D5:2 G5:2 B5:2 A5:2 G5:2 E5:2 D5:4 | E5:2 G5:2 C6:4 B5:2 A5:2 G5:4 | A5:2 F#5:2 D5:4 E5:2 F#5:2 A5:4 | G5:12 r:4 | B5:2 A5:2 G5:2 E5:2 G5:4 B5:4 | C6:2 B5:2 A5:2 G5:2 E5:4 C5:4 | D5:2 E5:2 F#5:2 G5:2 A5:4 F#5:4 | D5:8 r:8')), ch('p12', .03, arp(vC, 16, 4, 2, [0, 2, 1, 2]), { env: 'pluck' }), ch('tri', .14, bass(vC, 16, 2, [[0, 3], [7, 1], [12, 2], [7, 2]])), ch('drum', .07, seq(rep('k:3 h:1 s:2 k:2 k:2 h:2 s:2 h:2', 8)))]);
+  // --- parque (valsinha de carrossel)
+  const pC = ['F', 'C', 'C7', 'F', 'Bb', 'F', 'C7', 'F'];
+  TRACKS.parque = T(132, [ch('p12', .07, seq('A5:6 G5:3 F5:3 | E5:6 G5:6 | Bb5:6 A5:3 G5:3 | A5:12 | D6:6 C6:3 Bb5:3 | A5:6 F5:6 | G5:3 A5:3 Bb5:3 G5:3 | F5:12')), ch('p25', .03, bass(pC, 12, 4, [[null, 3], [4, 3], [7, 3], [4, 3]]), { env: 'pluck' }), ch('tri', .14, bass(pC, 12, 2, [[0, 3], [null, 9]]))]);
+  // --- quintal gelado
+  const gC = ['Dmaj7', 'Bm7', 'Gmaj7', 'A'];
+  TRACKS.gelo = T(84, [ch('sine', .09, seq('F#5:4 A5:4 C#6:4 A5:4 | D6:8 B5:8 | B5:4 D6:4 F#6:4 D6:4 | E6:8 C#6:4 r:4')), ch('tri', .04, arp(gC, 16, 5, 1, [0, 1, 2, 3, 2, 1]), { env: 'pluck' }), ch('tri', .1, bass(gC, 16, 2, [[0, 8], [7, 8]]))]);
+  // --- biblioteca (sussurrada)
+  const lC = ['Am', 'Dm', 'E', 'Am', 'F', 'Dm', 'E', 'E'];
+  TRACKS.biblio = T(72, [ch('tri', .09, seq('A4:4 C5:4 E5:4 D5:4 | F5:6 E5:2 D5:8 | B4:4 D5:4 G#5:4 E5:4 | A5:12 r:4 | C6:4 A5:4 F5:4 A5:4 | D5:6 F5:2 A5:8 | G#5:4 B5:4 E5:4 D5:4 | B4:16')), ch('p12', .025, arp(lC, 16, 4, 2, [0, 1, 2, 1]), { env: 'pluck' }), ch('tri', .1, bass(lC, 16, 2, [[0, 16]]))]);
+  // --- cozinha (agitada, panela no fogo)
+  const kC = ['C', 'Am', 'Dm', 'G7'];
+  TRACKS.cozinha = T(128, [ch('p25', .07, seq('C5:1 E5:1 G5:2 E5:2 C5:2 D5:2 F5:2 A5:4 | A5:2 G5:2 E5:2 C5:2 E5:4 r:4 | D5:2 F5:2 A5:2 D6:2 C6:2 A5:2 F5:4 | G5:2 B5:2 D6:4 B5:2 G5:2 F5:4')), ch('p12', .03, arp(kC, 16, 4, 1, [0, 1, 2, 1]), { env: 'pluck' }), ch('tri', .15, bass(kC, 16, 2, [[0, 2], [7, 2], [12, 2], [7, 2]])), ch('drum', .08, seq(rep('k:2 h:2 s:2 h:1 h:1', 8)))]);
+  // --- quarto secreto (caixinha de música)
+  const xC = ['C', 'Am', 'F', 'G'];
+  TRACKS.segredo = T(66, [ch('sine', .08, seq('E6:4 D6:2 C6:2 G5:8 | A5:4 C6:2 E6:2 D6:8 | C6:4 A5:2 F5:2 A5:4 C6:4 | B5:8 D6:8')), ch('p12', .03, arp(xC, 16, 5, 2, [0, 1, 2, 3]), { env: 'pluck' })]);
+  // --- chefe 4 (Seu Mola)
+  const m4 = ['C', 'Ab', 'F', 'G'];
+  TRACKS.boss4 = T(152, [ch('p25', .075, seq('G5:1 G5:1 C6:2 G5:2 E5:2 C5:2 E5:2 G5:4 | Ab5:2 C6:2 Eb6:2 C6:2 Ab5:4 G5:4 | F5:2 A5:2 C6:2 F6:2 E6:2 C6:2 A5:4 | G5:2 B5:2 D6:2 G6:2 F6:4 D6:4')), ch('p12', .035, arp(m4, 16, 5, 1, [0, 2, 1, 2]), { env: 'pluck' }), ch('tri', .16, bass(m4, 16, 2, [[0, 2], [12, 2], [7, 2], [12, 2]])), ch('drum', .12, seq(rep('k:2 h:1 h:1 s:2 h:2 k:2 k:2 s:2 o:2', 4)))]);
+  // --- chefe 5 (Dona Traça)
+  const m5 = ['Dm', 'Bb', 'C', 'A', 'Dm', 'Gm', 'A', 'A'];
+  TRACKS.boss5 = T(132, [ch('tri', .1, seq('D5:4 F5:2 A5:2 D6:4 C6:4 | Bb5:4 A5:2 F5:2 D5:8 | C5:4 E5:2 G5:2 C6:4 Bb5:4 | A5:8 C#5:8 | D5:2 E5:2 F5:2 A5:2 D6:4 F6:4 | G5:4 Bb5:4 D6:8 | E5:2 G5:2 A5:4 C#6:4 E6:4 | A5:16')), ch('p12', .035, arp(m5, 16, 4, 1, [0, 1, 2, 3, 2, 1]), { env: 'pluck' }), ch('tri', .14, bass(m5, 16, 2, [[0, 4], [7, 2], [0, 2]])), ch('drum', .08, seq(rep('k:4 h:2 h:2 s:4 h:4', 8)))]);
   // --- game over
   TRACKS.gameover = T(60, [ch('tri', .12, seq('A4:4 G4:4 F4:4 E4:8 r:4 D4:4 E4:8 r:12')), ch('p12', .03, arp(['Am', 'F', 'E'], 16, 3, 4, [0, 1, 2]), { env: 'pluck' })]);
 })();
@@ -184,6 +208,14 @@ const Sound = {
       case 'thud': this.osc('sine', 120, t, 0.25, 0.3, d, 'pluck', 40); this.nz(t, 0.15, 0.2, d, 0, 600); break;
       case 'flame': this.nz(t, 0.3, 0.25, d, 1500); this.osc('saw', 300, t, 0.2, 0.05, d, 'pluck', 900); break;
       case 'spark': this.osc('sine', 1500, t, 0.08, 0.08, d, 'pluck'); this.osc('sine', 2000, t + 0.05, 0.08, 0.06, d, 'pluck'); break;
+      case 'pop': this.osc('sine', 900, t, 0.06, 0.12, d, 'pluck', 300); this.nz(t, 0.04, 0.15, d, 2000); break;
+      case 'boing': this.osc('tri', 200, t, 0.3, 0.14, d, 'pluck', 700); break;
+      case 'push': this.nz(t, 0.12, 0.15, d, 0, 500); this.osc('tri', 90, t, 0.1, 0.12, d, 'pluck', 60); break;
+      case 'slide': this.nz(t, 0.25, 0.08, d, 3000); this.osc('sine', 1400, t, 0.2, 0.03, d, 'pluck', 900); break;
+      case 'switch': this.osc('p50', 1200, t, 0.03, 0.08, d); this.osc('p25', 600, t + 0.03, 0.05, 0.08, d); break;
+      case 'solve': arpS([523, 659, 784, 1047, 784, 1047, 1319], 'p25', 0.07, 0.12, 0.08); break;
+      case 'coin': this.osc('p25', 988, t, 0.06, 0.08, d); this.osc('p25', 1319, t + 0.06, 0.16, 0.08, d, 'pluck'); break;
+      case 'wrong': this.osc('p50', 200, t, 0.12, 0.1, d); this.osc('p50', 150, t + 0.12, 0.2, 0.1, d); break;
       case 'type': this.osc('p25', 700, t, 0.03, 0.05, d); break;
     }
   }
