@@ -226,6 +226,15 @@ SPR.painel = (cx, cy, s, t) => {
   P.r(-12, 10, 3, 4, '#2a2a30'); P.r(9, 10, 3, 4, '#2a2a30');
 }; SPRH.painel = 14;
 
+SPR.next = (cx, cy, s, t) => {
+  const b = Math.round(Math.sin(t * 2) * 0.6); P.at(cx, cy + b * s, s);
+  P.r(-5, 10, 4, 3, '#24243a'); P.r(1, 10, 4, 3, '#24243a'); P.r(-6, 12, 5, 1, '#111'); P.r(1, 12, 5, 1, '#111');
+  P.r(-7, -2, 14, 12, '#1e1e2e'); P.r(-9, 0, 2, 8, '#1e1e2e'); P.r(7, 0, 2, 8, '#1e1e2e'); P.r(-7, -2, 14, 1, '#2e2e44');
+  P.r(-2, 1, 1, 5, '#ffb347'); P.r(2, 1, 1, 5, '#ffb347'); P.px(-1, 2, '#ffb347'); P.px(0, 3, '#ffb347'); P.px(1, 4, '#ffb347');
+  P.e(0, -8, 7, 7, '#2a2a40'); P.e(0, -7, 5, 5, '#0a0a12');
+  if ((t % 3.2) > 0.12) { P.r(-4, -8, 3, 1, '#ff8a2a'); P.r(1, -8, 3, 1, '#ff8a2a'); P.px(-4, -9, '#ffc23a'); P.px(3, -9, '#ffc23a'); }
+  P.r(-6, 7, 12, 3, '#55556a'); P.px(-4, 8, '#e84a3a'); P.px(4, 8, '#3ad88a'); P.px(3, 7, '#7ab8ff');
+}; SPRH.next = 13;
 // lareira (ponto de save) — pés em x,y
 function drawLareira(x, y, t) {
   glow(x, y - 14, 46, '255,140,40', 0.22 + Math.sin(t * 9) * 0.04);

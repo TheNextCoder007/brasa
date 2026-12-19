@@ -16,6 +16,7 @@ const Boot = {
   update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || this.clicked) { this.clicked = false; Sound.unlock(); Sound.sfx('ok'); Game.set(Title); } },
   draw() {
     Embers.draw();
+    text('THE NEXT ONE apresenta', 320, 120, { size: 12, ps: true, c: '#8a6a50', align: 'center' });
     drawEmber(320, 200, 4, this.t); glow(320, 200, 60, '255,140,40', 0.3);
     if (Math.floor(this.t * 2) % 2 === 0) text('[ Z ] ou toque para começar', 320, 290, { size: 12, ps: true, c: '#bbb', align: 'center' });
     text('use fones de ouvido :)', 320, 440, { size: 24, c: '#555', align: 'center' });
@@ -25,7 +26,7 @@ const Boot = {
 // ---------- título
 const Title = {
   sel: 0, t: 0, hasSave: false, loading: false, msg: '', confirm: null,
-  items() { return ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'OPÇÕES', 'CRÉDITOS']; },
+  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'CONQUISTAS', 'OPÇÕES', 'CRÉDITOS']; if (window.__installPrompt) L.push('INSTALAR'); return L; },
   enter() { this.t = 0; this.loading = false; this.msg = ''; this.confirm = null; this.sel = 0; Sound.play('title'); this.refresh(); },
   async refresh() {
     const loc = Save.readLocal() || Save.readLocal('brasa_save_guest');
@@ -54,12 +55,14 @@ const Title = {
       Sound.sfx('ok'); this.loading = true; this.msg = Cloud.user ? 'Buscando seu save na nuvem...' : 'Carregando...';
       const d = await Save.best(); this.loading = false;
       if (!d) { this.msg = 'Nenhum save encontrado.'; return; }
-      Save.d = d; if (!d.flags) d.flags = {};
+      Save.d = d; if (!d.flags) d.flags = {}; Ach.merge(d.ach);
       await FX.fadeTo(1, 0.5); World.reset(); World.load(d.area || 'sotao', 'save'); Game.set(World); World.begin(); FX.fadeTo(0, 0.5);
     } else if (i === 1) { Sound.sfx('ok'); if (this.hasSave) this.confirm = { i: 0 }; else Game.set(new NameEntry()); }
     else if (i === 2) { Sound.sfx('ok'); Account.open(); }
-    else if (i === 3) { Sound.sfx('ok'); Game.set(new Options()); }
-    else { Sound.sfx('ok'); Game.set(new Credits(null)); }
+    else if (i === 3) { Sound.sfx('ok'); Game.set(new AchScreen()); }
+    else if (i === 4) { Sound.sfx('ok'); Game.set(new Options()); }
+    else if (i === 5) { Sound.sfx('ok'); Game.set(new Credits(null)); }
+    else { Sound.sfx('ok'); const pr = window.__installPrompt; window.__installPrompt = null; if (pr) { pr.prompt(); } this.sel = 0; }
   },
   draw() {
     const t = this.t;
@@ -73,14 +76,16 @@ const Title = {
     text('uma história sobre o que a gente esquece', 320, 186, { size: 26, c: '#b8a090', align: 'center' });
     if (this.ending) text(this.ending === 'calor' ? '★ final: calor' : this.ending === 'cinzas' ? '✦ final: cinzas' : '✧ final: brasa', 320, 210, { size: 22, c: this.ending === 'calor' ? '#ffd24a' : '#777', align: 'center' });
     this.items().forEach((s, i) => {
-      const y = 250 + i * 34, dim = i === 0 && !this.hasSave, on = i === this.sel;
+      const y = 240 + i * 28, dim = i === 0 && !this.hasSave, on = i === this.sel;
       text(s, 320, y, { size: 14, ps: true, c: dim ? '#555' : on ? '#ffb347' : '#fff', align: 'center' });
       if (on) { setFont(14, true); const w = ctx.measureText(s).width; drawEmber(320 - w / 2 - 22, y + 7, 2, t); }
     });
     const cloud = !Cloud.ready ? 'save local (nuvem não configurada)' : Cloud.user ? '☁ ' + (Cloud.user.email || 'conectado') : '☁ nuvem: não conectado — vá em NUVEM';
     text(cloud, 320, 432, { size: 22, c: '#777', align: 'center' });
-    text('v1.0', 630, 456, { size: 20, c: '#333', align: 'right' });
-    if (this.msg) text(this.msg, 320, 412, { size: 22, c: '#ffb347', align: 'center' });
+    text('um jogo de THE NEXT ONE', 10, 456, { size: 20, c: '#6a5040' });
+    const ag = ACH_LIST.filter(a => Ach.has(a.id)).length; if (ag) text(`★ ${ag}/${ACH_LIST.length}`, 630, 8, { size: 22, c: '#8a7030', align: 'right' });
+    text('v1.1', 630, 456, { size: 20, c: '#333', align: 'right' });
+    if (this.msg) text(this.msg, 320, 410, { size: 22, c: '#ffb347', align: 'center' });
     if (this.confirm) {
       uiBox(110, 180, 420, 130); text('Começar do zero?', 320, 198, { size: 30, align: 'center' });
       text('O save antigo só é substituído quando você salvar.', 320, 228, { size: 22, c: '#aaa', align: 'center' });
@@ -103,7 +108,7 @@ class NameEntry {
           if (!nm) { Sound.sfx('back'); continue; }
           const up = nm.toUpperCase();
           if (up === 'TITA') { this.msg = 'Tita: "Ei! Esse nome é MEU!"'; Sound.sfx('back'); continue; }
-          this.msg = (up === 'VO' || up === 'VÓ' || up === 'VOVO' || up === 'VOVÓ') ? '...Ela ia gostar.' : up === 'PENDULO' || up === 'PÊNDULO' ? 'Tique.' : '';
+          this.msg = (up === 'VO' || up === 'VÓ' || up === 'VOVO' || up === 'VOVÓ') ? '...Ela ia gostar.' : up === 'PENDULO' || up === 'PÊNDULO' ? 'Tique.' : /NEXT/.test(up) ? '...Espera. VOCÊ é o criador?!' : '';
           this.stage = 1; this.i = 0; Sound.sfx('ok'); return;
         }
         else if (k.length === 1 && this.name.length < 10 && /[\p{L}\p{N} \-'.]/u.test(k)) { this.name += k; Sound.sfx('type'); }
@@ -195,7 +200,7 @@ class Slides {
     if (sl.art === 'ember' || sl.art === 'ash') ART[sl.art](this.t);
     else if (sl.art !== 'black') { ctx.save(); ctx.beginPath(); ctx.rect(120, 40, 400, 220); ctx.clip(); (ART[sl.art] || ART.black)(this.t); ctx.restore(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.strokeRect(118, 38, 404, 224); }
     ctx.globalAlpha = 1;
-    drawTyped(this.ty.text, this.ty.n, 100, 300, 440, { size: 32, lh: 34 });
+    drawTyped(this.ty.text, this.ty.n, 320, 300, 460, { size: 32, lh: 34, align: 'center' });
     if (this.opt.title && this.i === this.s.length - 1 && this.ty.done) text(this.opt.title, 320, 420, { size: 14, ps: true, c: '#ffb347', align: 'center' });
     text('C: pular', 630, 456, { size: 20, c: '#333', align: 'right' });
   }
@@ -217,9 +222,9 @@ class GameOver {
     if (Input.p('z')) {
       Sound.sfx('ok');
       if (this.i === 1) return Game.set(Title);
-      const name = Save.d.name, d = Save.readLocal();
+      Ach.give('apagou'); const name = Save.d.name, d = Save.readLocal();
       FX.fade = 1;
-      if (d && d.name) { Save.d = d; World.reset(); World.load(d.area || 'sotao', 'save'); }
+      if (d && d.name) { Save.d = d; Ach.persist(); World.reset(); World.load(d.area || 'sotao', 'save'); }
       else { Save.d = Save.fresh(name); World.reset(); World.load('sotao'); }
       Game.set(World); World.begin(); FX.fadeTo(0, 0.6);
     }
@@ -229,7 +234,7 @@ class GameOver {
     const a = Math.min(1, this.t / 1.5); ctx.globalAlpha = a;
     text('APAGOU...', 320, 110, { size: 36, ps: true, c: '#7a7a82', align: 'center' });
     ctx.globalAlpha = 1;
-    if (this.stage >= 1 && this.ty) { SPR.tita(320, 210 + Math.sin(this.t * 3) * 4, 3, this.t); drawTyped(this.ty.text, this.ty.n, 160, 260, 320, { size: 32, c: '#cdb8ea', align: 'left' }); }
+    if (this.stage >= 1 && this.ty) { SPR.tita(320, 210 + Math.sin(this.t * 3) * 4, 3, this.t); drawTyped(this.ty.text, this.ty.n, 320, 262, 420, { size: 32, c: '#cdb8ea', align: 'center' }); }
     if (this.stage === 2) ['CONTINUAR', 'TÍTULO'].forEach((s, i) => { const x = 220 + i * 200; text(s, x, 390, { size: 14, ps: true, c: this.i === i ? '#ffb347' : '#fff', align: 'center' }); if (this.i === i) { setFont(14, true); drawEmber(x - ctx.measureText(s).width / 2 - 22, 397, 2, this.t); } });
   }
 }
@@ -239,7 +244,7 @@ class Credits {
   constructor(endTitle) { this.end = endTitle; this.y = H; this.t = 0; }
   enter() { Sound.play(this.end && this.end.includes('CINZAS') ? 'gameover' : 'ending'); }
   lines() {
-    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Sombrinha', 'Pêndulo', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', ''];
+    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— CRIADO POR —', '', 'THE NEXT ONE', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Sombrinha', 'Pêndulo', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', '— AGRADECIMENTO ESPECIAL —', '', 'você, por lembrar de jogar', '', ''];
     if (Save.d && this.end) { L.push(`${Save.d.name} — LV ${Save.d.lv}`, `poupados: ${Save.d.spares}   •   apagados: ${Save.d.kills}`, `lembranças: ${Save.d.mems.length}/4`, '', this.end, ''); }
     L.push('', '', 'Obrigado por lembrar.');
     return L;
@@ -254,7 +259,7 @@ class Credits {
     Embers.draw();
     this.lines().forEach((s, i) => {
       const y = this.y + i * 36; if (y < -40 || y > H + 10) return;
-      const head = s === 'BRASA' || s.startsWith('—') || s.startsWith('FINAL');
+      const head = s === 'BRASA' || s === 'THE NEXT ONE' || s.startsWith('—') || s.startsWith('FINAL');
       text(s, 320, y, { size: head ? 16 : 30, ps: head, c: head ? '#ffb347' : s === 'Obrigado por lembrar.' ? '#ffe9a0' : '#ddd', align: 'center' });
     });
   }

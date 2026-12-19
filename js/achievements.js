@@ -1,0 +1,79 @@
+'use strict';
+// ================= CONQUISTAS =================
+const ACH_LIST = [
+  { id: 'faisca', n: 'Primeira Faísca', d: 'Poupe alguém pela primeira vez.' },
+  { id: 'cinza', n: 'Mão Pesada', d: 'Apague alguém pela primeira vez.' },
+  { id: 'agulha', n: 'Bem Alinhavado', d: 'Poupe a Dona Agulha.' },
+  { id: 'dj', n: 'Fim da Transmissão', d: 'Poupe a DJ Estática.' },
+  { id: 'sombrinha', n: 'Céu Limpo', d: 'Poupe a Sombrinha.' },
+  { id: 'pendulo', n: 'Meio-Dia em Ponto', d: 'Poupe o Pêndulo.' },
+  { id: 'intocavel', n: 'Intocável', d: 'Vença um chefe sem levar nenhum dano.' },
+  { id: 'botoes', n: 'Casa de Botão', d: 'Ache os 3 Botões Dourados.' },
+  { id: 'radio', n: 'Rádio Saudade', d: 'Sintonize a frequência certa.' },
+  { id: 'mems', n: 'Memória Boa', d: 'Encontre as 4 lembranças da vó.' },
+  { id: 'fome', n: 'Barriga Cheia', d: 'Coma 10 itens.' },
+  { id: 'meia', n: 'Arrependimento', d: 'Cheire a Meia Sem Par.' },
+  { id: 'apagou', n: 'Ainda Tem Calor', d: 'Apague... e continue mesmo assim.' },
+  { id: 'nuvem', n: 'Nas Nuvens', d: 'Salve seu progresso na nuvem.' },
+  { id: 'next', n: 'O Próximo', d: 'Encontre o criador do Avesso.', secret: true },
+  { id: 'fim_brasa', n: 'Final: Brasa', d: 'Termine o jogo.' },
+  { id: 'fim_calor', n: 'Final: Calor', d: 'Ninguém apagado, ninguém esquecido.', secret: true },
+  { id: 'fim_cinzas', n: 'Final: Cinzas', d: 'O tique-taque parou de vez.', secret: true }
+];
+const Ach = {
+  got: new Set(), toasts: [],
+  load() { try { (JSON.parse(localStorage.getItem('brasa_ach')) || []).forEach(a => this.got.add(a)); } catch (e) { } },
+  persist() {
+    try { localStorage.setItem('brasa_ach', JSON.stringify([...this.got])); } catch (e) { }
+    if (Save.d) Save.d.ach = [...new Set([...(Save.d.ach || []), ...this.got])];
+  },
+  merge(arr) { if (Array.isArray(arr)) { arr.forEach(a => this.got.add(a)); this.persist(); } },
+  has(id) { return this.got.has(id); },
+  give(id) {
+    if (this.got.has(id)) return;
+    const a = ACH_LIST.find(x => x.id === id); if (!a) return;
+    this.got.add(id); this.persist(); this.toasts.push({ a, t: 0 });
+    if (typeof Sound !== 'undefined') Sound.sfx('lvl');
+  },
+  ate() { if (!Save.d) return; const f = Save.d.flags; f.eaten = (f.eaten || 0) + 1; if (f.eaten >= 10) this.give('fome'); },
+  update(dt) { const t = this.toasts[0]; if (t) { t.t += dt; if (t.t > 3.8) this.toasts.shift(); } },
+  draw() {
+    const t = this.toasts[0]; if (!t) return;
+    const k = Math.min(1, t.t * 4, (3.8 - t.t) * 4), w = 300, h = 62, x = Math.round(W - (w + 12) * EASE.out(Math.max(0, k))), y = 12;
+    uiBox(x, y, w, h, { border: '#ffb347' });
+    P.at(x + 16, y + 18, 2); const c = '#ffd24a'; P.r(5, 0, 2, 2, c); P.r(4, 2, 4, 2, c); P.r(0, 4, 12, 2, c); P.r(2, 6, 8, 2, c); P.r(1, 8, 4, 3, c); P.r(7, 8, 4, 3, c);
+    text('CONQUISTA!', x + 52, y + 14, { size: 10, ps: true, c: '#ffb347' });
+    text(t.a.n, x + 52, y + 28, { size: 28 });
+  }
+};
+Ach.load();
+
+// ---------- tela de conquistas
+class AchScreen {
+  constructor() { this.i = 0; this.t = 0; this.top = 0; }
+  update(dt) {
+    this.t += dt; Embers.update(dt, 15); const n = ACH_LIST.length;
+    if (Input.p('up')) { this.i = (this.i + n - 1) % n; Sound.sfx('move'); }
+    if (Input.p('down')) { this.i = (this.i + 1) % n; Sound.sfx('move'); }
+    if (this.i < this.top) this.top = this.i; if (this.i > this.top + 5) this.top = this.i - 5;
+    if (Input.p('x') || Input.p('c') || Input.p('z')) { Sound.sfx('back'); Game.set(Title); }
+  }
+  draw() {
+    Embers.draw();
+    const got = ACH_LIST.filter(a => Ach.has(a.id)).length;
+    text('CONQUISTAS', 320, 28, { size: 18, ps: true, c: '#ffb347', align: 'center' });
+    text(`${got} / ${ACH_LIST.length}`, 320, 56, { size: 26, c: '#aaa', align: 'center' });
+    uiBox(40, 86, 560, 352);
+    for (let r = 0; r < 6; r++) {
+      const i = this.top + r, a = ACH_LIST[i]; if (!a) break;
+      const y = 104 + r * 54, on = Ach.has(a.id), hide = a.secret && !on;
+      if (i === this.i) { ctx.fillStyle = 'rgba(255,138,42,.15)'; ctx.fillRect(52, y - 4, 536, 50); }
+      P.at(64, y + 8, 2); const c = on ? '#ffd24a' : '#3a3a3a'; P.r(5, 0, 2, 2, c); P.r(4, 2, 4, 2, c); P.r(0, 4, 12, 2, c); P.r(2, 6, 8, 2, c); P.r(1, 8, 4, 3, c); P.r(7, 8, 4, 3, c);
+      text(hide ? '???' : a.n, 104, y - 2, { size: 28, c: on ? '#fff' : '#777' });
+      text(hide ? 'Conquista secreta.' : a.d, 104, y + 22, { size: 22, c: on ? '#bbb' : '#555' });
+    }
+    if (this.top > 0) text('▲', 580, 92, { size: 20, c: '#777' });
+    if (this.top + 6 < ACH_LIST.length) text('▼', 580, 414, { size: 20, c: '#777' });
+    text('X: voltar', 320, 448, { size: 22, c: '#555', align: 'center' });
+  }
+}

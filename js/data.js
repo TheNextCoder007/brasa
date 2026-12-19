@@ -26,6 +26,7 @@ const SPK = {
   radinho: { name: 'Radinho de Pilha', voice: { f: 520, w: 'saw', v: 0.05 }, portrait: 'radinho', ps: 3 },
   controle: { name: 'Controle Remoto', voice: { f: 640, w: 'p25', v: 0.06 }, portrait: 'controle', ps: 2.5 },
   gato: { name: 'Gato de Pelúcia', voice: { f: 600, w: 'tri', v: 0.12 }, portrait: 'gato', ps: 2.5 },
+  next: { name: 'The Next One', voice: { f: 330, w: 'p25', v: 0.07 }, portrait: 'next', ps: 3.5 },
   ampulheta: { name: 'Ampulheta', voice: { f: 300, w: 'sine', v: 0.14 }, portrait: 'ampulheta', ps: 2.5 }
 };
 const say = (who, l) => Dlg.say(who, l);
@@ -58,7 +59,7 @@ const ENEMIES = {
     intro: '• A Meia Sem Par pula na sua frente!', flavor: ['• A Meia procura alguém igual a ela.', '• Tem um furo no dedão. Ela finge que não.'], calmMsg: '• A Meia está aconchegada.',
     lines: ['Cadê meu par?', 'Máquina de lavar maldita.', 'Eu era a meia da sorte.'],
     patterns: ['sockWave', 'sockSpin'],
-    acts: [{ n: 'Procurar o par', calm: 50, t: ['Você procura... e acha uma meia parecida.', 'Não é o par. Mas serve.'] }, { n: 'Cheirar', calm: 0, t: ['Você cheira a meia.', '...Você se arrepende imediatamente.'] }, { n: 'Calçar', calm: 55, t: ['Você calça a meia. Fica quentinho.', 'Pros dois.'] }]
+    acts: [{ n: 'Procurar o par', calm: 50, t: ['Você procura... e acha uma meia parecida.', 'Não é o par. Mas serve.'] }, { n: 'Cheirar', calm: 0, ach: 'meia', t: ['Você cheira a meia.', '...Você se arrepende imediatamente.'] }, { n: 'Calçar', calm: 55, t: ['Você calça a meia. Fica quentinho.', 'Pros dois.'] }]
   },
   fita: {
     name: 'Fita K7', draw: 'fita', s: 5, hp: 36, atk: 4, def: 1, exp: 8, bg: '#1a2a2a',
@@ -116,7 +117,7 @@ const ENEMIES = {
     intro: '• DJ ESTÁTICA ENTRA NO AR! (O som empurra sua brasa!)',
     flavor: ['• Chiado. Muito chiado.', '• A DJ toca uma vinheta que ninguém lembra.', '• O ponteiro de sintonia tremelica.'],
     low: '• O sinal da DJ está fraquinho.', calmMsg: '• A DJ está tocando uma música calma.',
-    lines: ['—CHHH— E AGORA, UM CLÁSSICO!', 'Vocês ainda me ouvem? ...Alô?', 'Tinha uma senhora que me ouvia toda manhã.', 'Ela cantava junto. Desafinada. Era a melhor parte.', 'NÃO MUDA DE ESTAÇÃO!', 'PEDIDOS PELO TELEFONE! ...Ninguém liga.'],
+    lines: ['—CHHH— E AGORA, UM CLÁSSICO!', 'Vocês ainda me ouvem? ...Alô?', 'Tinha uma senhora que me ouvia toda manhã.', 'Ela cantava junto. Desafinada. Era a melhor parte.', 'NÃO MUDA DE ESTAÇÃO!', 'PEDIDOS PELO TELEFONE! ...Ninguém liga.', 'Um alô pro THE NEXT ONE, que me montou válvula por válvula!'],
     calmLine: '...Essa música... era a preferida dela.',
     patterns: ['eqBars', 'djNotes', 'vinyl', 'staticBurst'],
     acts: [

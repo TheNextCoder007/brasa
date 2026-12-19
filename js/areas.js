@@ -124,7 +124,7 @@ AREAS.estacao = {
     m.s(2, 6, 'P'); m.s(4, 3, 'S'); m.s(8, 8, 'a'); m.s(10, 4, 'b'); m.s(27, 2, 'r'); m.s(14, 10, 'i');
     m.s(18, 7, 'x'); m.s(25, 3, 'y'); m.s(29, 8, 'x');
     m.s(30, 10, 'm');
-    m.f(34, 2, 34, 10, '1'); m.s(37, 6, 'g');
+    m.f(34, 2, 34, 10, '1'); m.s(37, 6, 'g'); m.s(40, 9, 'n');
   }),
   door: async W => { if (W.f.radio_ok) return; await say('narr', ['(A porta do estúdio. Uma luz vermelha pisca: NO AR.)', '(Trancada. Talvez aquele painel de sintonia...)']); },
   doorOpen: f => !!f.radio_ok,
@@ -139,8 +139,18 @@ AREAS.estacao = {
     r: { type: 'npc', draw: 'painel', talk: async W => {
       if (W.f.radio_ok) return say('narr', '(O painel toca uma música antiga, baixinho.)');
       const c = await ask('narr', '(Um painel de sintonia enorme. Qual frequência?)', ['88,8', '98,1', '104,7', 'Deixar']);
-      if (c === 1) { Sound.sfx('save'); W.f.radio_ok = true; await say('narr', ['(Chhh... uma música antiga começa a tocar.)', '(Um CLIQUE vem da porta do estúdio.)']); await titaSay(W, 'Rádio Saudade! Como você sabia?'); }
+      if (c === 1) { Sound.sfx('save'); W.f.radio_ok = true; Ach.give('radio'); await say('narr', ['(Chhh... uma música antiga começa a tocar.)', '(Um CLIQUE vem da porta do estúdio.)']); await titaSay(W, 'Rádio Saudade! Como você sabia?'); }
       else if (c < 3) { Sound.sfx('zap'); await say('narr', '(Só chiado.)'); }
+    } },
+    n: { type: 'npc', draw: 'next', who: 'next', talk: async W => {
+      const f = W.f;
+      if (f.met_next) return say('next', U.pick([['Sempre tem um próximo.', 'Próximo chefe. Próximo jogo. Próximo você.'], ['Pode ir. Eu fico aqui vendo o show.', 'A DJ manda bem, né? Eu sei. Eu que fiz.'], ['Se achar um bug... finge que é feature.']]));
+      f.met_next = true;
+      await say('next', ['Opa. Você me achou.', 'Eu sou o THE NEXT ONE.', 'Fui eu que montei esse lugar inteiro. Eu e uma quantidade irresponsável de café.', 'Cada coisa aqui embaixo saiu de algum canto da minha cabeça. A Tita, a DJ... até aquele Botão chato.']);
+      if (f.tita) await say('tita', ['É ELE?!', 'Pede autógrafo! Pede autógrafo!']);
+      const c = await ask('next', 'Não conta pra ninguém que eu tô aqui, beleza?', ['Valeu pelo jogo!', 'Tá difícil!']);
+      await say('next', c === 0 ? ['...Valeu você por jogar.', 'Sério. Um jogo sem ninguém jogando é só uma coisa esquecida.'] : ['Hahaha. Segura o X que a brasa encolhe.', 'E tenta conversar. Quase ninguém aqui quer brigar de verdade.']);
+      Ach.give('next'); W.giveItem('cafe', true);
     } },
     i: { type: 'pickup', kind: 'item', id: 'paodequeijo' },
     m: { type: 'pickup', kind: 'mem', id: 'fita' },
@@ -245,7 +255,7 @@ AREAS.torre = {
       if (r === 'kill') { f.pendulo = 'killed'; W.removeBoss(); await say('narr', ['(Os ponteiros caem no chão.)', '(O relógio para. De vez.)']); }
       else { f.pendulo = 'spared'; await say('pendulo', ['...Uma volta só, então.', 'Tique.', '...', '...Taque.']); }
       await FX.fadeTo(1, 1.6);
-      Save.d.ending = decideEnding(); Save.d.hp = stats(Save.d).maxhp;
+      Save.d.ending = decideEnding(); Save.d.hp = stats(Save.d).maxhp; Ach.give('fim_' + Save.d.ending);
       await Save.commit();
       FX.fade = 0;
       const E = ENDINGS[Save.d.ending];

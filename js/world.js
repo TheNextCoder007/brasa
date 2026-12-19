@@ -183,7 +183,7 @@ const World = {
     const c = await ask('narr', `${d.name}   LV ${d.lv}   ${U.fmtTime(d.time)}\n${this.A.name}`, ['Salvar', 'Voltar']);
     if (c !== 0) return;
     d.area = this.key; d.sx = e.tx; d.sy = e.ty;
-    const res = await Save.commit(); Sound.sfx('save');
+    const res = await Save.commit(); Sound.sfx('save'); if (res === 'cloud') Ach.give('nuvem');
     await say('narr', res === 'cloud' ? '(Progresso salvo na nuvem. ☁)' : res === 'fail' ? '(Salvo neste aparelho. A nuvem não respondeu agora...)' : '(Progresso salvo neste aparelho.)');
   },
   giveItem(id, announce) {
@@ -202,10 +202,10 @@ const World = {
         d.items.push(e.id); Sound.sfx('item'); this.take(e);
         await say('narr', `(Você achou: ${ITEMS[e.id].name}.)`);
       } else if (e.kind === 'key') {
-        f.cost_keys = (f.cost_keys || 0) + 1; Sound.sfx('item'); this.take(e);
+        f.cost_keys = (f.cost_keys || 0) + 1; Sound.sfx('item'); this.take(e); if (f.cost_keys >= 3) Ach.give('botoes');
         await say('narr', `(Você achou um Botão Dourado! (${f.cost_keys}/3))`);
       } else if (e.kind === 'mem') {
-        if (!d.mems.includes(e.id)) d.mems.push(e.id); Sound.sfx('spark'); this.take(e);
+        if (!d.mems.includes(e.id)) d.mems.push(e.id); Sound.sfx('spark'); this.take(e); if (d.mems.length >= 4) Ach.give('mems');
         await say('narr', [`(Você achou uma lembrança: ${MEMS[e.id].name}.)`, '(' + MEMS[e.id].desc + ')']);
         if (f.tita) await say('tita', d.mems.length === 1 ? ['Isso aí brilha diferente.', 'É uma LEMBRANÇA. Guarda bem. Lembranças esquentam quem tá com frio.'] : 'Mais uma lembrança! Tá ficando quentinho aqui.');
       }
@@ -255,7 +255,7 @@ const World = {
       nav(3, true);
       if (Input.p('z')) {
         const id = d.items[u.item], it = ITEMS[id]; this.ui = null;
-        if (u.i === 0) { d.items.splice(u.item, 1); const mx = stats(d).maxhp, b = d.hp; d.hp = Math.min(mx, d.hp + it.heal); Sound.sfx('heal'); this.run(() => say('narr', [`(Você comeu: ${it.name}.)`, '(' + it.eat + ')', d.hp >= mx ? '(CALOR no máximo!)' : `(Recuperou ${d.hp - b} de CALOR.)`])); }
+        if (u.i === 0) { d.items.splice(u.item, 1); const mx = stats(d).maxhp, b = d.hp; d.hp = Math.min(mx, d.hp + it.heal); Sound.sfx('heal'); Ach.ate(); this.run(() => say('narr', [`(Você comeu: ${it.name}.)`, '(' + it.eat + ')', d.hp >= mx ? '(CALOR no máximo!)' : `(Recuperou ${d.hp - b} de CALOR.)`])); }
         else if (u.i === 1) this.run(() => say('narr', `(${it.name} — cura ${it.heal >= 999 ? 'tudo' : it.heal}. ${it.desc})`));
         else { d.items.splice(u.item, 1); this.run(() => say('narr', `(Você deixou ${it.name} pra trás. Alguém vai achar. Um dia.)`)); }
       } else if (Input.p('x') || Input.p('c')) { this.ui = { k: 'items', i: u.item }; Sound.sfx('back'); }
@@ -278,9 +278,10 @@ const World = {
       if (u.k === 'menu' && u.i === i) drawEmber(46, 176 + i * 32, 2, this.t);
     });
     if (u.k === 'items' || u.k === 'itemAct') {
-      uiBox(216, 24, 400, 340);
-      d.items.forEach((id, i) => { text(ITEMS[id].name, 256, 46 + i * 34, { size: 30 }); if ((u.k === 'items' ? u.i : u.item) === i) drawEmber(236, 62 + i * 34, 2, this.t); });
-      if (u.k === 'itemAct') ['USAR', 'INFO', 'LARGAR'].forEach((s, i) => { const x = 256 + i * 120; text(s, x, 326, { size: 12, ps: true, c: u.i === i ? '#ffb347' : '#fff' }); if (u.i === i) drawEmber(x - 18, 332, 2, this.t); });
+      uiBox(216, 24, 400, 400);
+      d.items.forEach((id, i) => { text(ITEMS[id].name, 256, 44 + i * 34, { size: 30 }); if ((u.k === 'items' ? u.i : u.item) === i) drawEmber(236, 60 + i * 34, 2, this.t); });
+      ctx.fillStyle = '#444'; ctx.fillRect(236, 362, 360, 2);
+      if (u.k === 'itemAct') ['USAR', 'INFO', 'LARGAR'].forEach((s, i) => { const x = 256 + i * 120; text(s, x, 382, { size: 12, ps: true, c: u.i === i ? '#ffb347' : '#fff' }); if (u.i === i) drawEmber(x - 18, 388, 2, this.t); });
     }
     if (u.k === 'mems') {
       uiBox(216, 24, 400, 230);

@@ -6,3 +6,6 @@ desktop.ini
 
 .vercel
 .env*
+desktop/node_modules/
+desktop/dist/
+desktop/game/

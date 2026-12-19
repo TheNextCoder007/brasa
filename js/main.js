@@ -17,6 +17,10 @@ document.querySelectorAll('#touch .tb').forEach(b => {
 canvas.addEventListener('pointerdown', () => { Sound.unlock(); if (Game.scene === Boot) Boot.clicked = true; });
 
 loadOpts();
+// app instalável (PWA)
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__installPrompt = e; });
+if (/^https?:/.test(location.protocol)) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l); }
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
 Account.bind();
 Cloud.init();
 Game.set(Boot);
@@ -33,7 +37,7 @@ function frame(now) {
     if (Game.scene) Game.scene.draw();
     ctx.restore();
   } catch (e) { console.error(e); ctx.restore(); }
-  FX.draw(); Sound.tick();
+  FX.draw(); Ach.update(dt); Ach.draw(); Sound.tick();
   requestAnimationFrame(frame);
 }
 const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('16px "Press Start 2P"'), document.fonts.load('28px "VT323"')]) : Promise.resolve();

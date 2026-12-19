@@ -196,6 +196,7 @@ class Battle {
         if (!avail.length) return this.say(Save.d.mems.length ? ['• Você já contou tudo o que lembrava.'] : ['• Você tenta lembrar de alguma coisa...', '• ...mas suas mãos estão vazias.'], () => this.enemyTurn());
         this.list = { kind: 'mems', items: avail.map(m => MEMS[m].name), ids: avail }; this.sub = 0; return;
       }
+      if (act.ach) Ach.give(act.ach);
       const before = this.calm; let lines;
       if (act.fn) lines = act.fn(this); else { this.addCalm(act.calm); lines = act.t.map(s => '• ' + s); }
       if (before < 100 && this.calm >= 100 && E.calmMsg) lines.push(E.calmMsg);
@@ -208,7 +209,7 @@ class Battle {
     }
     if (L.kind === 'items') {
       const id = Save.d.items[i], it = ITEMS[id]; Save.d.items.splice(i, 1);
-      const mx = this.st.maxhp, before = Save.d.hp; Save.d.hp = Math.min(mx, Save.d.hp + it.heal); Sound.sfx('heal');
+      const mx = this.st.maxhp, before = Save.d.hp; Save.d.hp = Math.min(mx, Save.d.hp + it.heal); Sound.sfx('heal'); Ach.ate();
       return this.say([`• Você comeu: ${it.name}.`, '• ' + it.eat, Save.d.hp >= mx ? '• Seu CALOR está no máximo!' : `• Recuperou ${Save.d.hp - before} de CALOR.`], () => this.enemyTurn());
     }
     if (L.kind === 'mercy') {
@@ -221,7 +222,7 @@ class Battle {
     }
   }
   bubbleThen(txt, next) { this.state = 'bubble'; this.bubble = new Typer(txt, SPK[this.E.voice] ? SPK[this.E.voice].voice : { f: 500, w: 'tri' }); this.bubbleNext = next; this.bT = 0; }
-  doSpare() { this.state = 'sparing'; this.spT = 0; Sound.sfx('spare'); Save.d.spares++; }
+  doSpare() { this.state = 'sparing'; this.spT = 0; Sound.sfx('spare'); Save.d.spares++; Ach.give('faisca'); if (this.E.boss) { Ach.give(this.key); if (!this.tookDmg) Ach.give('intocavel'); } }
   strike(acc) {
     const E = this.E;
     if (acc <= 0) { Sound.sfx('miss'); this.nums.push({ x: this.ex, y: this.ey - 40, t: 0, s: 'ERROU', c: '#bbb' }); this.state = 'atkfx'; this.fxT = 0; this.dmg = 0; return; }
@@ -242,7 +243,7 @@ class Battle {
     if (E.hurtLines && Math.random() < 0.6) { this.bubbleThen(U.pick(E.hurtLines), () => this.enemyTurn()); return; }
     this.enemyTurn();
   }
-  doKill() { this.state = 'dying'; this.dyT = 0; Sound.sfx('dust'); Save.d.kills++; }
+  doKill() { this.state = 'dying'; this.dyT = 0; Sound.sfx('dust'); Save.d.kills++; Ach.give('cinza'); if (this.E.boss && !this.tookDmg) Ach.give('intocavel'); }
 
   // ----- turno do inimigo
   enemyTurn() {
@@ -264,7 +265,7 @@ class Battle {
   hurt(mult = 1) {
     if (this.inv > 0) return;
     const dmg = Math.max(1, Math.round(this.E.atk * mult) - this.st.def);
-    Save.d.hp -= dmg; this.inv = 1; FX.shake(4, 0.2); Sound.sfx('hurt');
+    Save.d.hp -= dmg; this.inv = 1; this.tookDmg = true; FX.shake(4, 0.2); Sound.sfx('hurt');
     if (Save.d.hp <= 0) { Save.d.hp = 0; this.state = 'dead'; this.deadT = 0; Sound.stopMusic(0.05); Sound.sfx('break'); }
   }
   finish(res) {
@@ -298,7 +299,7 @@ class Battle {
         if (Input.p('right')) { this.sub = this.sub % 2 ? this.sub - 1 : Math.min(n - 1, this.sub + 1); Sound.sfx('move'); }
         if (this.sub >= n) this.sub = n - 1;
         if (Input.p('z')) { Sound.sfx('ok'); this.pickSub(); }
-        else if (Input.p('x')) { Sound.sfx('back'); if (this.list.kind === 'mems') { this.list = { kind: 'acts', items: ['Observar', ...E.acts.map(a => a.n)] }; this.sub = 0; } else this.toMenuNoReset(); }
+        else if (Input.p('x') || Input.p('c')) { Sound.sfx('back'); if (this.list.kind === 'mems') { this.list = { kind: 'acts', items: ['Observar', ...E.acts.map(a => a.n)] }; this.sub = 0; } else this.toMenuNoReset(); }
         break;
       }
       case 'text':
@@ -478,15 +479,18 @@ class Battle {
     for (let i = 0; i < 4; i++) { const y = by + 18 + i * (bh - 36) / 3; const x = dir > 0 ? bx + bw + 10 + ((t * 40) % 10) : bx - 22 - ((t * 40) % 10); P.at(Math.round(x), Math.round(y), 2); if (dir > 0) { P.r(0, 0, 4, 1); P.r(3, -1, 1, 3); } else { P.r(0, 0, 4, 1); P.r(0, -1, 1, 3); } }
   }
   drawSub() {
-    const L = this.list, x0 = TEXTBOX.x + 60, y0 = TEXTBOX.y + 20;
+    const L = this.list, x0 = TEXTBOX.x + 60, y0 = TEXTBOX.y + 20, page = Math.floor(this.sub / 6), pages = Math.ceil(L.items.length / 6);
+    text('X: voltar', TEXTBOX.x + 4, TEXTBOX.y - 30, { size: 24, c: '#8a8a8a' });
+    if (pages > 1) text(`pág. ${page + 1}/${pages}  ▲▼`, TEXTBOX.x + TEXTBOX.w - 30, TEXTBOX.y + TEXTBOX.h - 30, { size: 22, c: '#777', align: 'right' });
     L.items.forEach((s, i) => {
-      const x = x0 + (i % 2) * 260, y = y0 + Math.floor(i / 2) * 32;
+      if (Math.floor(i / 6) !== page) return;
+      const j = i % 6, x = x0 + (j % 2) * 260, y = y0 + Math.floor(j / 2) * 32;
       let c = '#fff'; if (L.kind === 'mercy' && i === 0 && this.calm >= 100) c = '#ffb347';
-      text('• ' + s, x, y, { size: 30, c });
+      text('• ' + s, x, y, { size: s.length > 15 ? 26 : 30, c });
       if (i === this.sub) drawEmber(x - 20, y + 16, 2, this.t);
     });
-    if (L.kind === 'items') { const it = ITEMS[Save.d.items[this.sub]]; if (it) text(`+${it.heal >= 999 ? 'TUDO' : it.heal} CALOR`, TEXTBOX.x + TEXTBOX.w - 24, TEXTBOX.y + TEXTBOX.h - 34, { size: 24, c: '#aaa', align: 'right' }); }
-    if (L.kind === 'mercy' || L.kind === 'acts') { const bw = 120, x = TEXTBOX.x + TEXTBOX.w - bw - 24, y = TEXTBOX.y + TEXTBOX.h - 30; text('calma', x - 8, y - 6, { size: 22, c: '#aaa', align: 'right' }); ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x, y, bw, 10); ctx.fillStyle = this.calm >= 100 ? '#ffb347' : '#7ab8ff'; ctx.fillRect(x, y, bw * this.calm / 100, 10); }
+    if (L.kind === 'items') { const it = ITEMS[Save.d.items[this.sub]]; if (it) text(`+${it.heal >= 999 ? 'TUDO' : it.heal} CALOR`, TEXTBOX.x + TEXTBOX.w - 4, TEXTBOX.y - 30, { size: 24, c: '#ffb347', align: 'right' }); }
+    if (L.kind === 'mercy' || L.kind === 'acts' || L.kind === 'mems') { const bw = 120, x = TEXTBOX.x + TEXTBOX.w - bw - 4, y = TEXTBOX.y - 22; text('calma', x - 8, y - 8, { size: 24, c: '#aaa', align: 'right' }); ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x, y, bw, 10); ctx.fillStyle = this.calm >= 100 ? '#ffb347' : '#7ab8ff'; ctx.fillRect(x, y, bw * this.calm / 100, 10); }
   }
   drawHud() {
     const d = Save.d, st = this.st, y = 400;

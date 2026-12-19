@@ -1,0 +1,26 @@
+{
+  "name": "brasa",
+  "productName": "BRASA",
+  "version": "1.1.0",
+  "description": "BRASA — um RPG 2D de história. Por The Next One.",
+  "author": "The Next One",
+  "main": "main.js",
+  "scripts": {
+    "copy": "node copy-game.js",
+    "start": "npm run copy && electron .",
+    "dist": "npm run copy && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.thenextone.brasa",
+    "productName": "BRASA",
+    "copyright": "© The Next One",
+    "files": ["main.js", "game/**/*"],
+    "win": { "target": "portable", "icon": "game/icons/icon-256.png" },
+    "portable": { "artifactName": "BRASA-${version}.exe" },
+    "directories": { "output": "dist" }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
