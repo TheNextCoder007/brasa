@@ -3,7 +3,7 @@
 const TEXTBOX = { x: 32, y: 250, w: 576, h: 140 };
 const BTN = ['GOLPE', 'GESTO', 'BOLSO', 'CALMA'];
 const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-function every(B, k, int) { B.pv[k] = (B.pv[k] || 0) + B.dt; let n = 0; while (B.pv[k] >= int) { B.pv[k] -= int; n++; } return n; }
+function every(B, k, int) { B.pv[k] = (B.pv[k] || 0) + B.dt; let n = 0; while (B.pv[k] >= int && n < 30) { B.pv[k] -= int; n++; } if (n >= 30) B.pv[k] = 0; return n; }
 function windCycle(B, t, period, mag) { const w = Math.sin(t * Math.PI * 2 / period); B.wind.x = mag * Math.sign(w) * Math.min(1, Math.abs(w) * 3); }
 
 // ---------------------------------------------------------- PADRÕES DE ATAQUE
@@ -42,11 +42,11 @@ PAT.threadSweep = { dur: 8, box: [230, 160], tick(B) { const b = B.boxT; for (le
   const down = (B.pv.n = (B.pv.n || 0) + 1) % 2 === 1, gx = U.rand(b.x + 20, b.x + b.w - 66), gw = 46, y = down ? b.y - 4 : b.y + b.h + 4, vy = (down ? 1 : -1) * 75 * B.diff;
   B.add({ shape: 'r', x: b.x - 4, y: y - 3, w: gx - (b.x - 4), h: 6, vy, d: 'thread' }); B.add({ shape: 'r', x: gx + gw, y: y - 3, w: (b.x + b.w + 4) - (gx + gw), h: 6, vy, d: 'thread' });
 } } };
-PAT.pinSpiral = { dur: 7, box: [230, 176], soulAt: [0.5, 0.88], start(B) { B.pv.a = 0; }, tick(B, dt, t) {
+PAT.pinSpiral = { dur: 7, box: [230, 176], soulAt: [0.5, 0.88], start(B) { B.pv.ang = 0; }, tick(B, dt, t) {
   const b = B.boxT, cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   if (!B.pv.cush) B.pv.cush = B.add({ x: cx, y: cy, r: 12, d: 'cushion', life: 99, keep: true, safe: 999 });
   if (t < 0.9) return;
-  for (let i = every(B, 'a', 0.13 / B.diff); i--;) { B.pv.a += 0.42; for (const k of [0, Math.PI]) { const a = B.pv.a + k, sp = 100 * B.diff; B.add({ shape: 'l', x: cx + Math.cos(a) * 16, y: cy + Math.sin(a) * 16, len: 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, th: 3, d: 'pin', col: U.pick(['#e8d24a', '#4a8ad8', '#e84a8a', '#7ad84a']) }); } }
+  for (let i = every(B, 'a', 0.13 / B.diff); i--;) { B.pv.ang += 0.42; for (const k of [0, Math.PI]) { const a = B.pv.ang + k, sp = 100 * B.diff; B.add({ shape: 'l', x: cx + Math.cos(a) * 16, y: cy + Math.sin(a) * 16, len: 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, th: 3, d: 'pin', col: U.pick(['#e8d24a', '#4a8ad8', '#e84a8a', '#7ad84a']) }); } }
 } };
 PAT.stitch = { dur: 8.5, box: [240, 160], start(B) { B.pv.nx = B.boxT.x - 20; B.pv.dir = 1; }, tick(B, dt, t) {
   const b = B.boxT, pv = B.pv; pv.nx += pv.dir * 105 * B.diff * dt;

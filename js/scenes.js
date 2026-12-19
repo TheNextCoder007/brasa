@@ -84,7 +84,7 @@ const Title = {
     text(cloud, 320, 432, { size: 22, c: '#777', align: 'center' });
     text('um jogo de THE NEXT ONE', 10, 456, { size: 20, c: '#6a5040' });
     const ag = ACH_LIST.filter(a => Ach.has(a.id)).length; if (ag) text(`★ ${ag}/${ACH_LIST.length}`, 630, 8, { size: 22, c: '#8a7030', align: 'right' });
-    text('v1.1', 630, 456, { size: 20, c: '#333', align: 'right' });
+    text('v1.1.1', 630, 456, { size: 20, c: '#333', align: 'right' });
     if (this.msg) text(this.msg, 320, 410, { size: 22, c: '#ffb347', align: 'center' });
     if (this.confirm) {
       uiBox(110, 180, 420, 130); text('Começar do zero?', 320, 198, { size: 30, align: 'center' });

@@ -1,7 +1,7 @@
 {
   "name": "brasa",
   "productName": "BRASA",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "BRASA — um RPG 2D de história. Por The Next One.",
   "author": "The Next One",
   "main": "main.js",
