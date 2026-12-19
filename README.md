@@ -1,0 +1,52 @@
+<p align="center"><img src="icons/icon-192.png" width="96" alt="BRASA"></p>
+
+<h1 align="center">BRASA</h1>
+<p align="center"><i>uma história sobre o que a gente esquece</i><br>um RPG 2D de <b>The Next One</b></p>
+
+<p align="center">
+  <a href="https://brasa-jogo.vercel.app"><b>▶ Jogar no navegador</b></a> ·
+  <a href="https://github.com/TheNextCoder007/brasa/releases/latest"><b>⬇ Baixar</b></a> ·
+  <a href="https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml"><b>⭐ Avaliar o jogo</b></a> ·
+  <a href="https://github.com/TheNextCoder007/brasa/issues?q=label%3Aavalia%C3%A7%C3%A3o"><b>💬 Ver avaliações</b></a>
+</p>
+
+---
+
+Você acorda no **Avesso**, o lugar para onde vão as coisas esquecidas, com uma brasa no peito. Com a Tita, uma mariposa que não cala a boca, você atravessa o sótão, a costuraria, a estação de rádio e o beco da chuva até a Torre do Relógio.
+
+Pelo caminho, você decide: **apagar** quem cruzar seu caminho, ou **conversar, entender e poupar**. O jogo lembra de tudo, e são **3 finais**.
+
+- 4 chefes, cada um com uma mecânica própria: agulhas e linhas, som que empurra, luta no escuro, ponteiros que giram
+- lutas de desviar em tempo real, com o sistema de **GOLPE / GESTO / BOLSO / CALMA**
+- 18 conquistas, algumas secretas
+- save na nuvem com login: comece no PC e continue no celular
+- pixel art e música feitas 100% em código
+
+## Baixar
+
+| Sistema | Como jogar |
+|---|---|
+| 🌐 **Navegador** (PC ou celular) | https://brasa-jogo.vercel.app. No celular dá pra *Adicionar à tela inicial* |
+| 🪟 **Windows** | `BRASA-x.y.z.exe` em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest), não precisa instalar |
+| 🐧 **Linux** | `BRASA-x.y.z.AppImage`: dê permissão de executar e abra |
+| 🤖 **Android** | `BRASA-x.y.z.apk`: abra no celular e permita a instalação |
+
+As versões instaladas avisam sozinhas quando sai uma versão nova.
+
+## Controles
+
+| | Teclado | Mouse | Celular |
+|---|---|---|---|
+| Mover | Setas / WASD | — | direcional |
+| Confirmar | Enter / Espaço | clique (nos menus) | OK |
+| Voltar / menu | Esc | botão direito | VOLTAR / MENU |
+| Correr / encolher a brasa | segurar Shift | — | segurar CORRER |
+| Tela cheia | F4 / F11 | — | — |
+
+## Gostou?
+
+[⭐ Deixe sua avaliação](https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml) ou [🐞 avise de um bug](https://github.com/TheNextCoder007/brasa/issues/new?template=bug.yml). Pra isso é preciso uma conta no GitHub, que é grátis.
+
+---
+
+<p align="center">Criado por <b>The Next One</b> · fontes Press Start 2P e VT323 (SIL Open Font License)</p>

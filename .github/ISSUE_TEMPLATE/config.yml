@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔥 Jogar BRASA no navegador
+    url: https://brasa-jogo.vercel.app
+    about: Jogue direto no navegador, no PC ou no celular.
+  - name: ⬇️ Baixar (Windows, Linux, Android)
+    url: https://github.com/TheNextCoder007/brasa/releases/latest
+    about: Versões para instalar.

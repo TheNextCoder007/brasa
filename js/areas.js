@@ -46,7 +46,7 @@ AREAS.sotao = {
     await tita(['Deixa eu te mostrar como se conversa por aqui. Ó, um Novelo!']);
     const r = await W.battle('novelo');
     if (r === 'kill') await tita(['...Ah.', 'Ele virou cinza.', '...Eu disse CONVERSAR. Mas... tudo bem. A gente vai aprendendo.']);
-    else await tita(['Viu só? Ele só queria um pouco de atenção.', 'Lembra: GESTO pra conversar, CALMA quando a pessoa estiver tranquila.', 'E na hora do aperto, segura o X. Sua brasa encolhe e fica mais difícil de acertar.']);
+    else await tita(['Viu só? Ele só queria um pouco de atenção.', 'Lembra: GESTO pra conversar, CALMA quando a pessoa estiver tranquila.', `E na hora do aperto, segura o ${KEY.run}. Sua brasa encolhe e fica mais difícil de acertar.`]);
     await tita(['Aquela lareirinha ali guarda o seu calor. Toque nela pra SALVAR.', 'Bora? Eu vou junto. Mariposa e luz, sabe como é.']);
     f.intro = true; f.tita = true; W.titaLock = false;
   }
@@ -149,7 +149,7 @@ AREAS.estacao = {
       await say('next', ['Opa. Você me achou.', 'Eu sou o THE NEXT ONE.', 'Fui eu que montei esse lugar inteiro. Eu e uma quantidade irresponsável de café.', 'Cada coisa aqui embaixo saiu de algum canto da minha cabeça. A Tita, a DJ... até aquele Botão chato.']);
       if (f.tita) await say('tita', ['É ELE?!', 'Pede autógrafo! Pede autógrafo!']);
       const c = await ask('next', 'Não conta pra ninguém que eu tô aqui, beleza?', ['Valeu pelo jogo!', 'Tá difícil!']);
-      await say('next', c === 0 ? ['...Valeu você por jogar.', 'Sério. Um jogo sem ninguém jogando é só uma coisa esquecida.'] : ['Hahaha. Segura o X que a brasa encolhe.', 'E tenta conversar. Quase ninguém aqui quer brigar de verdade.']);
+      await say('next', c === 0 ? ['...Valeu você por jogar.', 'Sério. Um jogo sem ninguém jogando é só uma coisa esquecida.'] : [`Hahaha. Segura o ${KEY.run} que a brasa encolhe.`, 'E tenta conversar. Quase ninguém aqui quer brigar de verdade.']);
       Ach.give('next'); W.giveItem('cafe', true);
     } },
     i: { type: 'pickup', kind: 'item', id: 'paodequeijo' },

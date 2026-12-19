@@ -38,18 +38,21 @@
 </div>
 
 <div id="touch">
-  <div class="dpad">
-    <button data-k="up" class="tb up">▲</button>
-    <button data-k="left" class="tb left">◀</button>
-    <button data-k="right" class="tb right">▶</button>
-    <button data-k="down" class="tb down">▼</button>
+  <div class="dpad" id="dpad">
+    <span class="arr up">▲</span><span class="arr left">◀</span><span class="arr right">▶</span><span class="arr down">▼</span><span class="knob" id="knob"></span>
   </div>
   <div class="abtn">
-    <button data-k="c" class="tb small">C</button>
-    <button data-k="x" class="tb">X</button>
-    <button data-k="z" class="tb">Z</button>
+    <button data-k="c" class="tb menu">MENU</button>
+    <button data-k="run" class="tb run">CORRER</button>
+    <button data-k="x" class="tb back">VOLTAR</button>
+    <button data-k="z" class="tb ok">OK</button>
   </div>
 </div>
+<div id="nameBox" class="hidden">
+  <input id="nameIn" type="text" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done" placeholder="seu nome">
+  <button id="nameOk">OK</button>
+</div>
+<div id="rotate"><div>↻</div>Gire o celular para jogar deitado</div>
 
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>

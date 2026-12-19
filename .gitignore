@@ -9,3 +9,8 @@ desktop.ini
 desktop/node_modules/
 desktop/dist/
 desktop/game/
+mobile/node_modules/
+mobile/www/
+keys/
+*.keystore
+*.jks

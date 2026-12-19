@@ -116,15 +116,15 @@ const World = {
     p.moving = !!(dx || dy);
     if (dx) p.dir = dx < 0 ? 'left' : 'right'; if (dy) p.dir = dy < 0 ? 'up' : 'down';
     if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
-    const spd = Input.h('x') ? 175 : 115;
+    const spd = Input.h('run') ? 175 : 115;
     if (p.moving) {
       const nx = p.x + dx * spd * dt; if (this.free(nx, p.y)) p.x = nx;
       const ny = p.y + dy * spd * dt; if (this.free(p.x, ny)) p.y = ny;
-      p.walk += dt * (Input.h('x') ? 11 : 8);
+      p.walk += dt * (Input.h('run') ? 11 : 8);
       this.hist.push({ x: p.x, y: p.y }); if (this.hist.length > 40) this.hist.shift();
     }
     if (Input.p('z')) this.interact();
-    else if (Input.p('c')) { this.ui = { k: 'menu', i: 0 }; Sound.sfx('move'); }
+    else if (Input.p('c') || Input.p('x')) { this.ui = { k: 'menu', i: 0 }; Sound.sfx('move'); }
     this.updEnts(dt, false);
     // coletáveis
     for (const e of this.ents) if (e.type === 'pickup' && !e.taken) { const d = U.dist(p.x, p.y, e.x, e.y); if (d < 22 && !e.block) { this.collect(e); break; } if (d > 40) e.block = false; }

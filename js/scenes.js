@@ -11,40 +11,40 @@ const Embers = {
 
 // ---------- tela "aperte Z"
 const Boot = {
-  t: 0,
+  t: 0, mouse: true,
   enter() { this.t = 0; },
-  update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || this.clicked) { this.clicked = false; Sound.unlock(); Sound.sfx('ok'); Game.set(Title); } },
+  update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || Mouse.tap()) { Sound.unlock(); Sound.sfx('ok'); Game.set(Title); } },
   draw() {
     Embers.draw();
     text('THE NEXT ONE apresenta', 320, 120, { size: 12, ps: true, c: '#8a6a50', align: 'center' });
     drawEmber(320, 200, 4, this.t); glow(320, 200, 60, '255,140,40', 0.3);
-    if (Math.floor(this.t * 2) % 2 === 0) text('[ Z ] ou toque para começar', 320, 290, { size: 12, ps: true, c: '#bbb', align: 'center' });
+    if (Math.floor(this.t * 2) % 2 === 0) text(TOUCH ? 'toque para começar' : '[ ENTER ] ou clique para começar', 320, 290, { size: 12, ps: true, c: '#bbb', align: 'center' });
     text('use fones de ouvido :)', 320, 440, { size: 24, c: '#555', align: 'center' });
   }
 };
 
 // ---------- título
 // ---------- aviso de versão nova (só na versão de PC)
-const GAME_VERSION = '1.2.0';
+const GAME_VERSION = '1.3.0';
 function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
 const Updater = {
-  desktop: /Electron/i.test(navigator.userAgent), checked: false, latest: null, url: null, notes: '',
+  desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '',
   async check() {
-    if (!this.desktop || this.checked) return; this.checked = true;
+    if (!(this.desktop || this.android) || this.checked) return; this.checked = true;
     for (const src of ['https://brasa-jogo.vercel.app/version.json', 'https://thenextcoder007.github.io/brasa/version.json']) {
       try {
         const r = await fetch(src + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue;
         const j = await r.json();
-        if (j.version && cmpVer(j.version, GAME_VERSION) > 0) { this.latest = j.version; this.url = j.url || 'https://github.com/TheNextCoder007/brasa/releases/latest'; Sound.sfx('lvl'); }
+        if (j.version && cmpVer(j.version, GAME_VERSION) > 0) { this.latest = j.version; const pg = j.page || 'https://github.com/TheNextCoder007/brasa/releases/latest'; this.url = (this.android ? j.apk : /Linux/i.test(navigator.userAgent) ? j.appimage : (j.exe || j.url)) || pg; Sound.sfx('lvl'); }
         return;
       } catch (e) { }
     }
   },
-  open() { if (this.url) window.open(this.url, '_blank'); },
+  open() { if (this.url) openURL(this.url); },
 };
 const Title = {
-  sel: 0, t: 0, hasSave: false, loading: false, msg: '', confirm: null,
-  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'CONQUISTAS', 'OPÇÕES', 'CRÉDITOS']; if (Updater.latest) L.push('BAIXAR v' + Updater.latest); if (window.__installPrompt) L.push('INSTALAR'); return L; },
+  mouse: true, sel: 0, t: 0, hasSave: false, loading: false, msg: '', confirm: null,
+  items() { const L = ['CONTINUAR', 'NOVO JOGO', 'NUVEM', 'EXTRAS', 'OPÇÕES']; if (Updater.latest) L.push('BAIXAR v' + Updater.latest); if (window.__installPrompt) L.push('INSTALAR'); return L; },
   enter() { this.t = 0; this.loading = false; this.msg = ''; this.confirm = null; this.sel = 0; Sound.play('title'); this.refresh(); Updater.check(); },
   async refresh() {
     const loc = Save.readLocal() || Save.readLocal('brasa_save_guest');
@@ -57,13 +57,16 @@ const Title = {
     if (this.loading) return;
     if (this.confirm) {
       if (Input.p('left') || Input.p('right')) { this.confirm.i ^= 1; Sound.sfx('move'); }
-      if (Input.p('z')) { const yes = this.confirm.i === 1; this.confirm = null; if (yes) { Sound.sfx('ok'); Game.set(new NameEntry()); } else Sound.sfx('back'); }
+      const mc = Mouse.menu(2, i => [250 + i * 140 - 60, 256, 120, 44], i => { this.confirm.i = i; });
+      if (Mouse.back) { this.confirm = null; Sound.sfx('back'); return; }
+      if (Input.p('z') || mc >= 0) { const yes = this.confirm.i === 1; this.confirm = null; if (yes) { Sound.sfx('ok'); Game.set(new NameEntry()); } else Sound.sfx('back'); }
       if (Input.p('x')) { this.confirm = null; Sound.sfx('back'); }
       return;
     }
     const n = this.items().length;
     if (Input.p('up')) { this.sel = (this.sel + n - 1) % n; Sound.sfx('move'); }
     if (Input.p('down')) { this.sel = (this.sel + 1) % n; Sound.sfx('move'); }
+    if (Mouse.menu(n, i => [170, 232 + i * 26, 300, 26], i => { if (i !== this.sel) { this.sel = i; Sound.sfx('move'); } }) >= 0) return this.pick();
     if (Input.p('z')) this.pick();
   },
   async pick() {
@@ -77,9 +80,8 @@ const Title = {
       await FX.fadeTo(1, 0.5); World.reset(); World.load(d.area || 'sotao', 'save'); Game.set(World); World.begin(); FX.fadeTo(0, 0.5);
     } else if (i === 1) { Sound.sfx('ok'); if (this.hasSave) this.confirm = { i: 0 }; else Game.set(new NameEntry()); }
     else if (i === 2) { Sound.sfx('ok'); Account.open(); }
-    else if (i === 3) { Sound.sfx('ok'); Game.set(new AchScreen()); }
+    else if (i === 3) { Sound.sfx('ok'); Game.set(new Extras()); }
     else if (i === 4) { Sound.sfx('ok'); Game.set(new Options()); }
-    else if (i === 5) { Sound.sfx('ok'); Game.set(new Credits(null)); }
     else if (this.items()[i].startsWith('BAIXAR')) { Sound.sfx('ok'); Updater.open(); this.msg = 'Baixando no navegador... depois feche o jogo e abra o exe novo.'; }
     else { Sound.sfx('ok'); const pr = window.__installPrompt; window.__installPrompt = null; if (pr) { pr.prompt(); } this.sel = 0; }
   },
@@ -116,11 +118,14 @@ const Title = {
 
 // ---------- nome
 class NameEntry {
+  mouse = true;
   constructor() { this.name = ''; this.stage = 0; this.i = 0; this.t = 0; this.msg = ''; }
-  enter() { Sound.play('attic'); }
+  enter() { Sound.play('attic'); NameBox.show(this); }
+  exit() { NameBox.hide(); }
   update(dt) {
     this.t += dt; Embers.update(dt, 15);
     if (this.stage === 0) {
+      if (TOUCH && Input.p('z')) Input._t.push('Enter');
       for (const k of Input.typed) {
         if (k === 'Backspace') { this.name = this.name.slice(0, -1); Sound.sfx('back'); }
         else if (k === 'Enter') {
@@ -129,16 +134,18 @@ class NameEntry {
           const up = nm.toUpperCase();
           if (up === 'TITA') { this.msg = 'Tita: "Ei! Esse nome é MEU!"'; Sound.sfx('back'); continue; }
           this.msg = (up === 'VO' || up === 'VÓ' || up === 'VOVO' || up === 'VOVÓ') ? '...Ela ia gostar.' : up === 'PENDULO' || up === 'PÊNDULO' ? 'Tique.' : /NEXT/.test(up) ? '...Espera. VOCÊ é o criador?!' : '';
-          this.stage = 1; this.i = 0; Sound.sfx('ok'); return;
+          this.stage = 1; this.i = 0; Sound.sfx('ok'); NameBox.hide(); return;
         }
+        else if (k === 'Escape') { Sound.sfx('back'); return Game.set(Title); }
         else if (k.length === 1 && this.name.length < 10 && /[\p{L}\p{N} \-'.]/u.test(k)) { this.name += k; Sound.sfx('type'); }
       }
-      if (Input.p('c')) { Sound.sfx('back'); Game.set(Title); }
+      if (Mouse.back || (TOUCH && Input.p('x'))) { Sound.sfx('back'); Game.set(Title); }
     } else {
       if (Input.p('left') || Input.p('right')) { this.i ^= 1; Sound.sfx('move'); }
-      if (Input.p('x')) { this.stage = 0; Sound.sfx('back'); this.msg = ''; }
-      else if (Input.p('z')) {
-        if (this.i === 0) { this.stage = 0; this.msg = ''; Sound.sfx('back'); return; }
+      const mc = Mouse.menu(2, i => [250 + i * 140 - 60, 312, 120, 48], i => { this.i = i; });
+      if (Input.p('x') || Mouse.back) { this.stage = 0; Sound.sfx('back'); this.msg = ''; NameBox.show(this); }
+      else if (Input.p('z') || mc >= 0) {
+        if (this.i === 0) { this.stage = 0; this.msg = ''; Sound.sfx('back'); NameBox.show(this); return; }
         Sound.sfx('save'); Save.d = Save.fresh(this.name.trim());
         Game.set(new Slides(PROLOGUE, null, async () => { World.reset(); World.load('sotao'); Game.set(World); FX.fade = 1; World.begin(); await FX.fadeTo(0, 1.2); }, { flashEnd: true }));
       }
@@ -151,13 +158,14 @@ class NameEntry {
     const shake = this.stage === 1 ? 1 : 0;
     text(nm, 320 + (shake ? U.rand(-1, 1) : 0), 180 + (shake ? U.rand(-1, 1) : 0), { size: 24, ps: true, c: '#ffb347', align: 'center' });
     if (this.msg) text(this.msg, 320, 240, { size: 28, c: '#cdb8ea', align: 'center' });
-    if (this.stage === 0) { text('digite no teclado  •  ENTER confirma  •  ESC volta', 320, 400, { size: 24, c: '#777', align: 'center' }); }
+    if (this.stage === 0) { text(TOUCH ? 'toque na caixa para digitar  •  OK confirma' : 'digite no teclado  •  ENTER confirma  •  ESC volta', 320, 400, { size: 24, c: '#777', align: 'center' }); }
     else ['Não', 'Sim'].forEach((s, i) => { const x = 250 + i * 140; text(s, x, 320, { size: 34, c: this.i === i ? '#ffb347' : '#fff', align: 'center' }); if (this.i === i) drawEmber(x - 40, 338, 2, this.t); });
   }
 }
 
 // ---------- opções
 class Options {
+  mouse = true;
   constructor() { this.i = 0; this.t = 0; }
   update(dt) {
     this.t += dt; Embers.update(dt, 15);
@@ -165,8 +173,10 @@ class Options {
     if (Input.p('down')) { this.i = (this.i + 1) % 4; Sound.sfx('move'); }
     const ch = (Input.p('right') ? 1 : 0) - (Input.p('left') ? 1 : 0);
     if (ch && this.i < 2) { const k = this.i === 0 ? 'music' : 'sfx'; Sound.vol[k] = U.clamp(Math.round((Sound.vol[k] + ch * 0.1) * 10) / 10, 0, 1); Sound.applyVol(); Sound.sfx('move'); saveOpts(); }
-    if (Input.p('z')) { if (this.i === 2) toggleFullscreen(); if (this.i === 3) { Sound.sfx('back'); Game.set(Title); } }
-    if (Input.p('x') || Input.p('c')) { Sound.sfx('back'); Game.set(Title); }
+    const mc = Mouse.menu(4, i => [110, 138 + i * 56, 440, 40], i => { if (i !== this.i) { this.i = i; Sound.sfx('move'); } });
+    if (mc >= 0 && mc < 2 && Mouse.x >= 350) { const k = mc === 0 ? 'music' : 'sfx'; Sound.vol[k] = U.clamp(Math.round((Mouse.x - 360) / 16 + 0.5) / 10, 0, 1); Sound.applyVol(); Sound.sfx('move'); saveOpts(); }
+    if (Input.p('z') || mc >= 2) { if (this.i === 2) toggleFullscreen(); if (this.i === 3) { Sound.sfx('back'); Game.set(Title); } }
+    if (Input.p('x') || Input.p('c') || Mouse.back) { Sound.sfx('back'); Game.set(Title); }
   }
   draw() {
     Embers.draw(); text('OPÇÕES', 320, 70, { size: 20, ps: true, c: '#ffb347', align: 'center' });
@@ -175,9 +185,52 @@ class Options {
       const y = 150 + i * 56; text(s, 150, y, { size: 12, ps: true, c: this.i === i ? '#ffb347' : '#fff' }); if (this.i === i) drawEmber(126, y + 6, 2, this.t);
       if (v != null) { for (let k = 0; k < 10; k++) { ctx.fillStyle = k < Math.round(v * 10) ? '#ff8a2a' : '#333'; ctx.fillRect(360 + k * 16, y - 2, 12, 16); } }
     });
-    text('Controles: setas/WASD mover • Z/Enter confirmar • X/Shift cancelar e correr • C/Esc menu', 320, 400, { size: 22, c: '#777', align: 'center' });
+    if (TOUCH) text('Toque: direcional move • OK confirma • VOLTAR volta • segure CORRER', 320, 400, { size: 22, c: '#777', align: 'center' });
+    else { text('SETAS/WASD mover   •   ENTER/ESPAÇO confirmar   •   ESC voltar/menu', 320, 392, { size: 22, c: '#777', align: 'center' }); text('segure SHIFT: correr e encolher a brasa   •   F4/F11 tela cheia', 320, 416, { size: 22, c: '#777', align: 'center' }); }
   }
 }
+// ---------- extras: conquistas, créditos, avaliar
+class Extras {
+  mouse = true;
+  constructor(sel = 0) { this.i = sel; this.t = 0; }
+  items() { return ['CONQUISTAS', 'CRÉDITOS', 'AVALIAR O JOGO', 'VOLTAR']; }
+  update(dt) {
+    this.t += dt; Embers.update(dt, 15); const n = 4;
+    if (Input.p('up')) { this.i = (this.i + n - 1) % n; Sound.sfx('move'); }
+    if (Input.p('down')) { this.i = (this.i + 1) % n; Sound.sfx('move'); }
+    const mc = Mouse.menu(n, i => [150, 166 + i * 50, 340, 40], i => { if (i !== this.i) { this.i = i; Sound.sfx('move'); } });
+    if (Input.p('x') || Input.p('c') || Mouse.back) { Sound.sfx('back'); return Game.set(Title); }
+    if (Input.p('z') || mc >= 0) {
+      Sound.sfx('ok');
+      if (this.i === 0) Game.set(new AchScreen());
+      else if (this.i === 1) Game.set(new Credits(null));
+      else if (this.i === 2) { openURL('https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml'); this.msg = 'Abrindo a página de avaliação no navegador...'; }
+      else Game.set(Title);
+    }
+  }
+  draw() {
+    Embers.draw(); text('EXTRAS', 320, 80, { size: 20, ps: true, c: '#ffb347', align: 'center' });
+    const got = ACH_LIST.filter(a => Ach.has(a.id)).length;
+    this.items().forEach((s, i) => { const y = 176 + i * 50, on = this.i === i; text(s, 320, y, { size: 14, ps: true, c: on ? '#ffb347' : '#fff', align: 'center' }); if (on) { setFont(14, true); drawEmber(320 - ctx.measureText(s).width / 2 - 22, y + 7, 2, this.t); } });
+    text(`★ ${got}/${ACH_LIST.length}`, 470, 178, { size: 22, c: '#8a7030' });
+    text(this.msg || 'Gostou? Deixa sua nota e um comentário lá no GitHub :)', 320, 400, { size: 22, c: this.msg ? '#ffb347' : '#777', align: 'center' });
+  }
+}
+
+// ---------- caixa de digitar o nome no celular (abre o teclado do aparelho)
+const NameBox = {
+  el: null, inp: null, scene: null,
+  init() {
+    if (this.el) return; this.el = document.getElementById('nameBox'); this.inp = document.getElementById('nameIn'); if (!this.el) return;
+    this.inp.addEventListener('input', () => { if (!this.scene) return; let v = this.inp.value.replace(/[^\p{L}\p{N} \-'.]/gu, '').slice(0, 10); if (v !== this.inp.value) this.inp.value = v; this.scene.name = v; Sound.sfx('type'); });
+    const ok = e => { e.preventDefault(); Input._t.push('Enter'); };
+    this.inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(e); });
+    document.getElementById('nameOk').addEventListener('click', ok);
+  },
+  show(scene) { if (!TOUCH) return; this.init(); if (!this.el) return; this.scene = scene; this.inp.value = scene.name; this.el.classList.remove('hidden'); try { this.inp.focus(); } catch (e) { } },
+  hide() { if (!this.el) return; this.el.classList.add('hidden'); this.inp.blur(); this.scene = null; }
+};
+
 function saveOpts() { try { localStorage.setItem('brasa_opts', JSON.stringify(Sound.vol)); } catch (e) { } }
 function loadOpts() { try { const o = JSON.parse(localStorage.getItem('brasa_opts')); if (o) { Sound.vol.music = o.music ?? 0.7; Sound.vol.sfx = o.sfx ?? 0.8; } } catch (e) { } }
 
@@ -196,13 +249,14 @@ const ART = {
   friends(t) { P.at(120, 40, 4); P.r(0, 0, 100, 55, '#1a1424'); ctx.save(); ctx.beginPath(); ctx.rect(120, 40, 400, 220); ctx.clip(); SPR.agulha(210, 160, 2, t, { calm: true }); SPR.dj(320, 160, 2, t, { calm: true }); SPR.sombrinha(430, 160, 2, t, { calm: true }); ctx.restore(); }
 };
 class Slides {
+  mouse = true;
   constructor(slides, music, done, opt = {}) { this.s = slides; this.i = 0; this.music = music; this.done = done; this.opt = opt; this.t = 0; this.st = 0; this.ty = new Typer(slides[0].t, SPK.narr.voice, 30); this.leaving = false; }
   enter() { if (this.music) Sound.play(this.music); else Sound.stopMusic(0.5); }
   update(dt) {
     this.t += dt; this.st += dt; if (this.leaving) return;
     if (this.st > 0.4) this.ty.update(dt);
-    if (Input.p('c')) return this.finish();
-    if (Input.p('z') || Input.p('x')) {
+    if (Input.p('c') || Mouse.back) return this.finish();
+    if (Input.p('z') || Input.p('x') || Mouse.tap()) {
       if (!this.ty.done) this.ty.skip();
       else if (this.i < this.s.length - 1) { this.i++; this.st = 0; this.ty = new Typer(this.s[this.i].t, SPK.narr.voice, 30); if (this.s[this.i].t === 'Tique.' || this.s[this.i].t === '...Taque.') Sound.sfx('tick'); }
       else this.finish();
@@ -222,12 +276,13 @@ class Slides {
     ctx.globalAlpha = 1;
     drawTyped(this.ty.text, this.ty.n, 320, 300, 460, { size: 32, lh: 34, align: 'center' });
     if (this.opt.title && this.i === this.s.length - 1 && this.ty.done) text(this.opt.title, 320, 420, { size: 14, ps: true, c: '#ffb347', align: 'center' });
-    text('C: pular', 630, 456, { size: 20, c: '#333', align: 'right' });
+    text(TOUCH ? 'MENU: pular' : 'C ou botão direito: pular', 630, 456, { size: 20, c: '#333', align: 'right' });
   }
 }
 
 // ---------- game over
 class GameOver {
+  mouse = true;
   constructor() { this.t = 0; this.stage = 0; this.i = 0; this.ty = null; this.lines = [`Ei... ${NOME()}.`, 'Não apaga agora.', 'Ainda tem calor aí. Eu sei que tem.']; this.k = 0; }
   enter() { Sound.play('gameover'); }
   update(dt) {
@@ -235,11 +290,12 @@ class GameOver {
     if (this.stage === 0) { if (this.t > 1.8) { this.stage = 1; this.ty = new Typer(this.lines[0], SPK.tita.voice, 24); } return; }
     if (this.stage === 1) {
       this.ty.update(dt);
-      if (Input.p('z') || Input.p('x')) { if (!this.ty.done) this.ty.skip(); else if (++this.k < this.lines.length) this.ty = new Typer(this.lines[this.k], SPK.tita.voice, 24); else this.stage = 2; }
+      if (Input.p('z') || Input.p('x') || Mouse.tap()) { if (!this.ty.done) this.ty.skip(); else if (++this.k < this.lines.length) this.ty = new Typer(this.lines[this.k], SPK.tita.voice, 24); else this.stage = 2; }
       return;
     }
     if (Input.p('left') || Input.p('right')) { this.i ^= 1; Sound.sfx('move'); }
-    if (Input.p('z')) {
+    const mc = Mouse.menu(2, i => [220 + i * 200 - 100, 380, 200, 36], i => { this.i = i; });
+    if (Input.p('z') || mc >= 0) {
       Sound.sfx('ok');
       if (this.i === 1) return Game.set(Title);
       Ach.give('apagou'); const name = Save.d.name, d = Save.readLocal();
@@ -261,6 +317,7 @@ class GameOver {
 
 // ---------- créditos
 class Credits {
+  mouse = true;
   constructor(endTitle) { this.end = endTitle; this.y = H; this.t = 0; }
   enter() { Sound.play(this.end && this.end.includes('CINZAS') ? 'gameover' : 'ending'); }
   lines() {
@@ -273,7 +330,7 @@ class Credits {
     this.t += dt; Embers.update(dt, 30);
     this.y -= dt * (Input.h('z') ? 140 : 38);
     const total = this.lines().length * 36;
-    if (Input.p('x') || Input.p('c') || this.y < -total - 40) { Game.set(Title); }
+    if (Input.p('x') || Input.p('c') || Mouse.tap() || Mouse.back || this.y < -total - 40) { Game.set(this.end ? Title : new Extras(1)); }
   }
   draw() {
     Embers.draw();

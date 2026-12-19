@@ -50,7 +50,10 @@ const Input = {
   held: {}, pressed: {}, _p: {}, typed: [], _t: [], block: false,
   map: {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-    KeyZ: 'z', Enter: 'z', NumpadEnter: 'z', Space: 'z', KeyX: 'x', ShiftLeft: 'x', ShiftRight: 'x', KeyC: 'c', Escape: 'c', ControlLeft: 'c'
+    Enter: 'z', NumpadEnter: 'z', Space: 'z', KeyZ: 'z', // confirmar
+    Escape: 'x', KeyX: 'x',                              // voltar
+    KeyC: 'c', Tab: 'c',                                 // menu
+    ShiftLeft: 'run', ShiftRight: 'run'                  // segurar: correr / encolher a brasa
   },
   update() { this.pressed = this._p; this._p = {}; this.typed = this._t; this._t = []; },
   p(k) { if (this.pressed[k]) { this.pressed[k] = false; return true; } return false; },
@@ -61,6 +64,8 @@ const Input = {
 };
 addEventListener('keydown', e => {
   if (Input.block) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return; // digitando numa caixa de texto
+  if (e.code === 'Escape' && !e.repeat) Input._t.push('Escape');
   if (typeof Sound !== 'undefined') Sound.unlock();
   if (e.code === 'F4') { e.preventDefault(); toggleFullscreen(); return; }
   const k = Input.map[e.code];
@@ -70,6 +75,31 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = Input.map[e.code]; if (k) Input.release(k); });
 addEventListener('blur', () => Input.clear());
+// ---------- mouse / toque (só nas telas de menu; no mundo e na batalha o cursor some)
+const TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && !matchMedia('(pointer:fine)').matches;
+const KEY = TOUCH ? { ok: 'OK', back: 'VOLTAR', run: 'CORRER', menu: 'MENU' } : { ok: 'ENTER', back: 'ESC', run: 'SHIFT', menu: 'C' };
+const Mouse = {
+  x: -99, y: -99, click: false, moved: false, wheel: 0, back: false, hover: false, _c: false, _m: false, _w: 0, _b: false,
+  update() { this.click = this._c; this.moved = this._m; this.wheel = this._w; this.back = this._b; this._c = this._m = this._b = false; this._w = 0; this.hover = false; },
+  on() { return !!(Game.scene && Game.scene.mouse); },
+  in(x, y, w, h) { return this.x >= x && this.x < x + w && this.y >= y && this.y < y + h; },
+  // lista de botões: devolve o índice sob o cursor (ou -1) e marca o cursor de "mãozinha"
+  pick(n, rect) { if (!this.on()) return -1; for (let i = 0; i < n; i++) { const r = rect(i); if (r && this.in(r[0], r[1], r[2], r[3])) { this.hover = true; return i; } } return -1; },
+  // atalho: mexeu o mouse em cima -> seleciona; clicou -> confirma. Devolve o índice clicado ou -1
+  menu(n, rect, setSel) { const i = this.pick(n, rect); if (i < 0) return -1; if (this.moved || this.click) setSel(i); if (this.click) { this.click = false; return i; } return -1; },
+  tap() { if (this.on() && this.click) { this.click = false; return true; } return false; },
+  bind(cv) {
+    const pos = e => { const r = cv.getBoundingClientRect(); this.x = (e.clientX - r.left) * W / r.width; this.y = (e.clientY - r.top) * H / r.height; };
+    cv.addEventListener('pointermove', e => { pos(e); this._m = true; });
+    cv.addEventListener('pointerdown', e => { pos(e); this._m = true; if (e.button === 0) this._c = true; if (e.button === 2) this._b = true; });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('wheel', e => { this._w += Math.sign(e.deltaY); }, { passive: true });
+  }
+};
+function openURL(u) {
+  const C = window.Capacitor; try { if (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Browser) return C.Plugins.Browser.open({ url: u }); } catch (e) { }
+  window.open(u, '_blank', 'noopener');
+}
 function toggleFullscreen() {
   try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) { }
 }

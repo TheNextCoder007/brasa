@@ -1,0 +1,139 @@
+# BRASA: ao criar uma tag vX.Y.Z, o GitHub gera o .exe (Windows), o .AppImage (Linux) e o .apk (Android),
+# publica tudo numa release e atualiza o version.json, que avisa os jogos já instalados.
+name: Lançar versão
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão (ex.: 1.3.0); precisa ser igual ao GAME_VERSION'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V="${VERSION#v}"
+          GV=$(grep -oP "GAME_VERSION = '\K[\d.]+" js/scenes.js)
+          echo "tag=$V jogo=$GV"
+          if [ "$V" != "$GV" ]; then echo "::error::A versão ($V) é diferente do GAME_VERSION do jogo ($GV). Rode: node scripts/bump.js $V"; exit 1; fi
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: desktop
+        run: |
+          npm ci
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: desktop/dist/*.exe }
+
+  linux:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - working-directory: desktop
+        run: |
+          npm ci
+          npm run dist:linux
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: desktop/dist/*.AppImage }
+
+  android:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - working-directory: mobile
+        run: |
+          npm ci
+          node copy-www.js
+          npx cap sync android
+      - name: Compilar APK
+        working-directory: mobile/android
+        env:
+          KS_B64: ${{ secrets.BRASA_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.BRASA_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.BRASA_KEY_ALIAS }}
+          V: ${{ needs.check.outputs.v }}
+        run: |
+          chmod +x gradlew
+          mkdir -p out
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/brasa.jks"
+            export BRASA_KEYSTORE="$RUNNER_TEMP/brasa.jks" BRASA_KEYSTORE_PASSWORD="$KS_PASS" BRASA_KEY_ALIAS="$KS_ALIAS" BRASA_KEY_PASSWORD="$KS_PASS"
+            ./gradlew assembleRelease -PbrasaVersion="$V" --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "out/BRASA-$V.apk"
+          else
+            echo "::warning::Sem a chave de assinatura (secrets BRASA_KEYSTORE_*): gerando APK de teste (debug)."
+            ./gradlew assembleDebug -PbrasaVersion="$V" --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "out/BRASA-$V.apk"
+          fi
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: mobile/android/out/*.apk }
+
+  release:
+    needs: [check, windows, linux, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.check.outputs.v }}
+          name: BRASA v${{ needs.check.outputs.v }}
+          make_latest: true
+          files: dist/*
+          body: |
+            ## Baixar o BRASA v${{ needs.check.outputs.v }}
+
+            | Sistema | Arquivo | Como abrir |
+            |---|---|---|
+            | **Windows** | `BRASA-${{ needs.check.outputs.v }}.exe` | Abra o arquivo, não precisa instalar. Se o Windows avisar, clique em *Mais informações → Executar assim mesmo*. |
+            | **Linux** | `BRASA-${{ needs.check.outputs.v }}.AppImage` | Clique com o botão direito → Propriedades → *Permitir executar*, ou rode `chmod +x BRASA-*.AppImage`, e abra. |
+            | **Android** | `BRASA-${{ needs.check.outputs.v }}.apk` | Abra o arquivo no celular e permita *instalar apps desta fonte*. |
+            | **Navegador** | — | https://brasa-jogo.vercel.app |
+
+            Seu progresso continua: ele fica no aparelho e, se você entrar com a sua conta, na nuvem.
+
+            ⭐ Gostou? [Avalie o jogo](https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml) · 🐞 [Achou um bug?](https://github.com/TheNextCoder007/brasa/issues/new?template=bug.yml)
+
+            *BRASA, um jogo de The Next One.*
+
+  avisar-jogadores:
+    needs: [check, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: |
+          node scripts/version-json.js "${{ needs.check.outputs.v }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          git diff --cached --quiet || (git commit -m "version.json -> v${{ needs.check.outputs.v }}" && git push)

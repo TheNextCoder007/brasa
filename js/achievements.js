@@ -50,13 +50,17 @@ Ach.load();
 
 // ---------- tela de conquistas
 class AchScreen {
+  mouse = true;
   constructor() { this.i = 0; this.t = 0; this.top = 0; }
   update(dt) {
     this.t += dt; Embers.update(dt, 15); const n = ACH_LIST.length;
     if (Input.p('up')) { this.i = (this.i + n - 1) % n; Sound.sfx('move'); }
     if (Input.p('down')) { this.i = (this.i + 1) % n; Sound.sfx('move'); }
     if (this.i < this.top) this.top = this.i; if (this.i > this.top + 5) this.top = this.i - 5;
-    if (Input.p('x') || Input.p('c') || Input.p('z')) { Sound.sfx('back'); Game.set(Title); }
+    if (Mouse.on() && Mouse.wheel) { this.top = U.clamp(this.top + Mouse.wheel, 0, n - 6); this.i = U.clamp(this.i, this.top, this.top + 5); }
+    Mouse.menu(6, r => [52, 100 + r * 54, 536, 50], r => { this.i = this.top + r; });
+    const bk = Mouse.pick(1, () => [240, 440, 160, 30]) === 0 && Mouse.tap();
+    if (bk || Mouse.back || Input.p('x') || Input.p('c') || Input.p('z')) { Sound.sfx('back'); Game.set(new Extras(0)); }
   }
   draw() {
     Embers.draw();
@@ -74,6 +78,6 @@ class AchScreen {
     }
     if (this.top > 0) text('▲', 580, 92, { size: 20, c: '#777' });
     if (this.top + 6 < ACH_LIST.length) text('▼', 580, 414, { size: 20, c: '#777' });
-    text('X: voltar', 320, 448, { size: 22, c: '#555', align: 'center' });
+    text(TOUCH ? "◀ VOLTAR" : "ESC: voltar", 320, 448, { size: 22, c: '#555', align: 'center' });
   }
 }

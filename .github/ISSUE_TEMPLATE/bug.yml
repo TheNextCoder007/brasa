@@ -1,0 +1,24 @@
+name: 🐞 Achei um bug
+description: Algo travou, quebrou ou ficou estranho no jogo.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: plataforma
+    attributes:
+      label: Onde aconteceu?
+      options: [Navegador no PC, Navegador no celular, Windows (.exe), Linux (AppImage), Android (APK)]
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do jogo
+      description: Aparece no canto de baixo do título (ex.: v1.3.0)
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu?
+      description: Em que parte do jogo, contra qual inimigo, o que você apertou... Se puder, cole um print.
+    validations:
+      required: true

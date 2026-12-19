@@ -8,6 +8,3 @@ console.log('jogo copiado para desktop/game');
 const gv = (fs.readFileSync(path.join(src, 'js/scenes.js'), 'utf8').match(/GAME_VERSION = '([\d.]+)'/) || [])[1];
 const pv = require('./package.json').version;
 if (gv !== pv) { console.error(`ERRO: GAME_VERSION ${gv} diferente da versão do package.json ${pv}`); process.exit(1); }
-// gera o version.json do site: é ele que avisa os exe antigos que saiu versão nova
-fs.writeFileSync(path.join(src, 'version.json'), JSON.stringify({ version: pv, url: `https://github.com/TheNextCoder007/brasa/releases/download/v${pv}/BRASA-${pv}.exe`, page: 'https://github.com/TheNextCoder007/brasa/releases/latest' }, null, 2) + '\n');
-console.log('version.json ->', pv);

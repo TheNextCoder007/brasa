@@ -12,11 +12,15 @@ ou **apagado** (GOLPE). Suas escolhas e as lembranças que você encontra decide
 
 ## Baixar / instalar
 
-- **PC (Windows):** baixe o `BRASA-1.2.0.exe` em https://github.com/TheNextCoder007/brasa/releases/latest. Não precisa instalar, é só abrir. (O Windows pode avisar "aplicativo não reconhecido" porque o exe não é assinado: clique em *Mais informações → Executar assim mesmo*.) F11 = tela cheia.
-- **Celular (Android/iPhone):** abra https://brasa-jogo.vercel.app no navegador e use **Instalar app** / **Adicionar à tela inicial**. Vira um app com ícone, em tela cheia, e funciona até offline (a nuvem precisa de internet).
-- **Atualizações:** a versão de PC (a partir da 1.2.0) confere sozinha, ao abrir, se saiu versão nova. Se tiver, aparece um aviso no título e a opção **BAIXAR** no menu. Os saves continuam, porque ficam guardados no PC e na nuvem, não dentro do exe.
-- **Lançar uma versão nova:** mude a versão em `js/scenes.js` (GAME_VERSION) e em `desktop/package.json` (têm que ser iguais), rode `npm run dist` em `desktop/` (isso também atualiza o `version.json`), faça commit + push e crie a release `vX.Y.Z` no GitHub com o exe. É o `version.json` do site que avisa os jogadores.
-- **Gerar o exe de novo:** `cd desktop`, `npm install`, `npm run dist` → sai em `desktop/dist/`.
+- **Windows / Linux / Android:** baixe o `.exe`, o `.AppImage` ou o `.apk` em https://github.com/TheNextCoder007/brasa/releases/latest. (O Windows pode avisar "aplicativo não reconhecido" porque o exe não é assinado: clique em *Mais informações → Executar assim mesmo*.)
+- **Celular pelo navegador:** abra https://brasa-jogo.vercel.app e use **Adicionar à tela inicial**.
+- **Atualizações:** as versões instaladas (exe a partir da 1.2.0, AppImage e APK) conferem sozinhas, ao abrir, se saiu versão nova: aparece um aviso no título e a opção **BAIXAR** no menu. Os saves continuam.
+- **Lançar uma versão nova (tudo automático no GitHub):**
+  1. `node scripts/bump.js 1.4.0` (muda a versão no jogo, no exe, no APK e no cache)
+  2. `git commit -am "v1.4.0"`, `git tag v1.4.0`, `git push`, `git push origin v1.4.0`
+  3. O GitHub Actions (aba **Actions**, workflow "Lançar versão") gera o exe, o AppImage e o APK, cria a release e atualiza o `version.json`. É isso que avisa quem já tem o jogo instalado. Leva uns 10 minutos.
+- **Chave do APK:** fica em `keys/` (fora do git). **Não perca**: sem ela, a próxima versão do APK não instala por cima da anterior. O GitHub usa uma cópia guardada nos *secrets* do repositório (`BRASA_KEYSTORE_B64`, `BRASA_KEYSTORE_PASSWORD`, `BRASA_KEY_ALIAS`). Sem esses secrets, o GitHub gera um APK de teste (debug).
+- **Gerar o exe localmente:** `cd desktop`, `npm install`, `npm run dist` → sai em `desktop/dist/`.
 
 ## Conquistas
 

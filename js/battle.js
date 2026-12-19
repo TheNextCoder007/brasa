@@ -152,6 +152,8 @@ const BD = {
 
 // ---------------------------------------------------------- CENA DE BATALHA
 class Battle {
+  // no celular dá pra tocar nos botões da batalha; no PC o mouse fica desligado aqui
+  get mouse() { return TOUCH && (this.state === 'menu' || this.state === 'sub' || this.state === 'text'); }
   constructor(key, opt = {}) {
     const E = ENEMIES[key]; this.key = key; this.E = E; this.opt = opt;
     this.hp = E.hp; this.calm = 0; this.turn = 0; this.t = 0; this.diff = 1; this.flags = {};
@@ -288,6 +290,7 @@ class Battle {
         this.typer.update(dt);
         if (Input.p('left')) { this.sel = (this.sel + 3) % 4; Sound.sfx('move'); }
         if (Input.p('right')) { this.sel = (this.sel + 1) % 4; Sound.sfx('move'); }
+        if (Mouse.menu(4, i => [32 + i * 148, 428, 132, 48], i => { this.sel = i; }) >= 0) { this.choose(); break; }
         if (Input.p('z')) this.choose();
         if (Input.p('x')) this.typer.skip();
         break;
@@ -298,13 +301,19 @@ class Battle {
         if (Input.p('left')) { this.sub = this.sub % 2 ? this.sub - 1 : Math.min(n - 1, this.sub + 1); Sound.sfx('move'); }
         if (Input.p('right')) { this.sub = this.sub % 2 ? this.sub - 1 : Math.min(n - 1, this.sub + 1); Sound.sfx('move'); }
         if (this.sub >= n) this.sub = n - 1;
+        if (Mouse.on()) {
+          const pg = Math.floor(this.sub / 6);
+          if (Mouse.menu(4, i => [32 + i * 148, 428, 132, 48], i => { this.sel = i; }) >= 0) { this.choose(); break; }
+          if (n > 6 && Mouse.pick(1, () => [TEXTBOX.x + TEXTBOX.w - 180, TEXTBOX.y + TEXTBOX.h - 36, 176, 34]) === 0 && Mouse.tap()) { this.sub = ((pg + 1) * 6) % n; Sound.sfx('move'); break; }
+          if (Mouse.menu(Math.min(6, n - pg * 6), j => [TEXTBOX.x + 30 + (j % 2) * 260, TEXTBOX.y + 16 + Math.floor(j / 2) * 32, 250, 32], j => { this.sub = pg * 6 + j; }) >= 0) { Sound.sfx('ok'); this.pickSub(); break; }
+        }
         if (Input.p('z')) { Sound.sfx('ok'); this.pickSub(); }
         else if (Input.p('x') || Input.p('c')) { Sound.sfx('back'); if (this.list.kind === 'mems') { this.list = { kind: 'acts', items: ['Observar', ...E.acts.map(a => a.n)] }; this.sub = 0; } else this.toMenuNoReset(); }
         break;
       }
       case 'text':
         this.typer.update(dt);
-        if (Input.p('z') || Input.p('x')) {
+        if (Input.p('z') || Input.p('x') || Mouse.tap()) {
           if (!this.typer.done) this.typer.skip();
           else if (this.q.length) this.typer = new Typer(this.q.shift());
           else { const a = this.after; this.after = null; a && a(); }
@@ -359,7 +368,7 @@ class Battle {
   toMenuNoReset() { this.state = 'menu'; }
   updDodge(dt) {
     const p = this.pat; this.pt += dt;
-    const focus = Input.h('x'), sp = focus ? 75 : 150;
+    const focus = Input.h('run'), sp = focus ? 75 : 150;
     let dx = (Input.h('right') ? 1 : 0) - (Input.h('left') ? 1 : 0), dy = (Input.h('down') ? 1 : 0) - (Input.h('up') ? 1 : 0);
     if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
     const s = this.soul, b = this.box;
@@ -409,7 +418,7 @@ class Battle {
     if (this.state === 'aim') {
       P.at(0, 0, 2); P.ring(this.ex / 2, this.ey / 2, 13, 'rgba(255,255,255,.8)'); P.ring(this.ex / 2, this.ey / 2, 12, 'rgba(255,255,255,.3)');
       if (this.aimR > 0) { P.ring(this.ex / 2, this.ey / 2, this.aimR / 2, '#ff8a2a'); P.ring(this.ex / 2, this.ey / 2, this.aimR / 2 + 1, '#ffc23a'); }
-      text('Z!', this.ex, this.ey - 8, { size: 12, ps: true, c: '#fff', align: 'center' });
+      text(TOUCH ? 'OK!' : '!', this.ex, this.ey - 8, { size: 12, ps: true, c: '#fff', align: 'center' });
     }
     if (this.state === 'atkfx' && this.fxT < 0.35) glow(this.ex, this.ey, 90 * (1 - this.fxT), '255,160,60', 0.6);
     if (this.hpShow > 0 && E.hp) {
@@ -427,7 +436,7 @@ class Battle {
     if (this.state === 'dodge' && this.mode === 'wind') this.drawWind(bx, by, bw, bh);
     if (['menu', 'text'].includes(this.state) || (this.state === 'x' && this.typer)) drawTyped(this.typer.text, this.typer.n, TEXTBOX.x + 26, TEXTBOX.y + 18, TEXTBOX.w - 50, { size: 30, lh: 32 });
     if (this.state === 'sub') this.drawSub();
-    if (this.state === 'dodge' && E.tutorial && this.turn === 0) text('Setas: mover   •   Segure X: encolher a brasa', 320, by - 30, { size: 24, c: '#ffc23a', align: 'center' });
+    if (this.state === 'dodge' && E.tutorial && this.turn === 0) text(`Setas: mover   •   Segure ${KEY.run}: encolher a brasa`, 320, by - 30, { size: 24, c: '#ffc23a', align: 'center' });
     if (this.state === 'flee') drawEmber(this.soul.x, this.soul.y, 2, t);
     this.drawHud();
     this.drawButtons();
@@ -468,7 +477,7 @@ class Battle {
     ctx.restore();
     if (this.state === 'dead') { if (!this.shattered) { drawEmber(this.soul.x, this.soul.y, 2, 0, this.deadT > 0.3); if (this.deadT > 0.3) { ctx.fillStyle = '#000'; ctx.fillRect(Math.round(this.soul.x) - 1, Math.round(this.soul.y) - 10, 2, 20); } } return; }
     if (this.inv > 0 && Math.floor(this.inv * 12) % 2) return;
-    const focus = Input.h('x');
+    const focus = Input.h('run');
     glow(this.soul.x, this.soul.y, 22, '255,140,40', 0.35);
     drawEmber(this.soul.x, this.soul.y, focus ? 1.5 : 2, t);
     if (focus) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(this.soul.x) - 2, Math.round(this.soul.y) - 2, 4, 4); }
@@ -480,7 +489,7 @@ class Battle {
   }
   drawSub() {
     const L = this.list, x0 = TEXTBOX.x + 60, y0 = TEXTBOX.y + 20, page = Math.floor(this.sub / 6), pages = Math.ceil(L.items.length / 6);
-    text('X: voltar', TEXTBOX.x + 4, TEXTBOX.y - 30, { size: 24, c: '#8a8a8a' });
+    text(TOUCH ? "◀ VOLTAR" : "ESC: voltar", TEXTBOX.x + 4, TEXTBOX.y - 30, { size: 24, c: '#8a8a8a' });
     if (pages > 1) text(`pág. ${page + 1}/${pages}  ▲▼`, TEXTBOX.x + TEXTBOX.w - 30, TEXTBOX.y + TEXTBOX.h - 30, { size: 22, c: '#777', align: 'right' });
     L.items.forEach((s, i) => {
       if (Math.floor(i / 6) !== page) return;

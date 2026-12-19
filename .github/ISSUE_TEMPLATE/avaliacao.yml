@@ -1,0 +1,51 @@
+name: ⭐ Avaliar o jogo
+description: Dê sua nota pro BRASA e conte o que achou.
+title: "Avaliação: "
+labels: ["avaliação"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Valeu por jogar **BRASA**! 🔥 Sua avaliação ajuda o The Next One a fazer o próximo jogo ainda melhor.
+  - type: dropdown
+    id: nota
+    attributes:
+      label: Sua nota
+      options:
+        - "⭐⭐⭐⭐⭐  (5) Amei"
+        - "⭐⭐⭐⭐  (4) Muito bom"
+        - "⭐⭐⭐  (3) Legal"
+        - "⭐⭐  (2) Mais ou menos"
+        - "⭐  (1) Não curti"
+    validations:
+      required: true
+  - type: dropdown
+    id: plataforma
+    attributes:
+      label: Onde você jogou?
+      options: [Navegador no PC, Navegador no celular, Windows (.exe), Linux (AppImage), Android (APK)]
+    validations:
+      required: true
+  - type: dropdown
+    id: final
+    attributes:
+      label: Que final você pegou?
+      options: [Ainda não terminei, Final Calor, Final Brasa, Final Cinzas, Mais de um]
+  - type: checkboxes
+    id: gostou
+    attributes:
+      label: Do que você mais gostou?
+      options:
+        - label: História
+        - label: Personagens
+        - label: Lutas e chefes
+        - label: Música
+        - label: Visual / pixel art
+        - label: Humor
+  - type: textarea
+    id: comentario
+    attributes:
+      label: Comentário
+      description: O que você achou? Qual o seu chefe favorito? O que podia ser melhor?
+    validations:
+      required: true
