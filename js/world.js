@@ -109,7 +109,12 @@ const World = {
     }
     if (A.mods) for (const [x, y, c] of (A.mods(this.f, this) || [])) if (this.map[y] && x >= 0 && x < this.mw) this.map[y][x] = c;
     let sp = start;
-    if (spawn === 'save') { const d = Save.d || {}, s = this.ents.find(e => e.type === 'save' && e.tx === d.sx && e.ty === d.sy) || this.ents.find(e => e.type === 'save'); if (s) sp = { x: s.tx, y: s.ty + 1 }; }
+    if (spawn === 'save') {
+      // a lareira do save (ou a mais perto dela, se o mapa mudou), nascendo num vizinho livre
+      const d = Save.d || {}, L = this.ents.filter(e => e.type === 'save'), far = e => d.sx == null ? 0 : Math.abs(e.tx - d.sx) + Math.abs(e.ty - d.sy);
+      const s = L.sort((a, b) => far(a) - far(b))[0];
+      if (s) { const [dx, dy] = [[0, 1], [1, 0], [-1, 0], [0, -1]].find(([x, y]) => !this.solidAt(s.tx + x, s.ty + y)) || [0, 1]; sp = { x: s.tx + dx, y: s.ty + dy }; }
+    }
     else if (spawn) { const m = this.findSpawn(spawn); if (m) sp = m; }
     this.p.x = sp.x * TS + 16; this.p.y = sp.y * TS + 28; this.p.dir = this.spawnDir || 'down'; this.p.moving = false; this.spawnDir = null;
     this.hist = []; this.tita.x = this.p.x + 30; this.tita.y = this.p.y - 44; this.titaShow = !!this.f.tita && !A.noTita;
@@ -119,8 +124,17 @@ const World = {
     if (this.firstEnter && A.chapter) { Chapter.show(A.chapter, A.name); this.banner = 0; }
     this.f.visited = this.f.visited || {}; if (!this.f.visited[key] && A.count !== false) { this.f.visited[key] = 1; if (Object.keys(this.f.visited).length >= 10) Ach.give('turista'); }
     if (A.after) A.after(this);
+    this.unstick();
     Sound.play(A.music);
     this.updCam(true);
+  },
+  // segurança: se nasceu dentro de parede ou móvel, vai pro chão livre mais perto
+  unstick() {
+    if (this.free(this.p.x, this.p.y)) return;
+    const { tx, ty } = this.ptile(); let best = null, bd = 1e9;
+    for (let y = 0; y < this.mh; y++) for (let x = 0; x < this.mw; x++) { const d = Math.hypot(x - tx, y - ty); if (d < bd && '.,_'.includes(this.map[y][x]) && !this.solidAt(x, y)) { bd = d; best = { x, y }; } }
+    if (!best) return;
+    this.p.x = best.x * TS + 16; this.p.y = best.y * TS + 28; this.tita.x = this.p.x + 30; this.tita.y = this.p.y - 44; this.lastTile = this.tileKey(this.p.x, this.p.y - 4);
   },
   // acha onde nascer ao chegar por uma saída/porta: ao lado do marcador, num chão livre
   findSpawn(mark) {

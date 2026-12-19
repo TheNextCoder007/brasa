@@ -2,6 +2,10 @@
 
 Só a versão mais nova fica disponível pra baixar, em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest) ou no site https://brasa-jogo.vercel.app. As anteriores ficam aqui só como histórico. As versões 0.x foram as de teste, antes do jogo ficar pronto.
 
+## v1.0.3
+- Corrigido: ao carregar um save feito na lareira do Porão, o personagem aparecia preso na parede. Saves feitos lá voltam a funcionar.
+- Nenhuma lareira fica mais colada na parede, e o jogo sempre te coloca num lugar livre ao carregar.
+
 ## v1.0.2
 - Corrigido: no fim do Porão, a porta pra Costuraria podia nunca abrir, e o jogo travava ali.
 - Se você chegar na porta sem a foto do ralo, agora o Álbum avisa o que falta.
