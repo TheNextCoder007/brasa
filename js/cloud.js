@@ -1,5 +1,13 @@
 'use strict';
 // ================= NUVEM (Supabase) + SAVE =================
+// ERA: o jogo foi refeito na 3.0. Saves e conquistas de antes dela não valem mais (são apagados/ignorados uma vez).
+const SAVE_ERA = 3;
+try {
+  if (localStorage.getItem('brasa_era') !== String(SAVE_ERA)) {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('brasa_save_') || k === 'brasa_ach') localStorage.removeItem(k);
+    localStorage.setItem('brasa_era', String(SAVE_ERA));
+  }
+} catch (e) { }
 const Cloud = {
   sb: null, user: null, ready: false,
   init() {
@@ -29,7 +37,7 @@ const Cloud = {
   async pull() {
     if (!this.user) return null;
     const { data, error } = await this.sb.from('saves').select('data').eq('user_id', this.user.id).maybeSingle();
-    if (error) throw error; return data ? data.data : null;
+    if (error) throw error; const d = data ? data.data : null; return d && d.era === SAVE_ERA ? d : null;
   },
   async push(d) {
     if (!this.user) return;
@@ -44,9 +52,9 @@ function stats(d) { return { maxhp: 16 + 4 * d.lv, atk: 6 + 2 * d.lv, def: Math.
 const Save = {
   d: null,
   key(uid) { return 'brasa_save_' + (uid || (Cloud.user ? Cloud.user.id : 'guest')); },
-  fresh(name) { return { v: 3, name, area: 'sotao', sx: null, sy: null, lv: 1, exp: 0, hp: 20, items: ['paodequeijo', 'guarana'], mems: [], flags: {}, kills: 0, spares: 0, time: 0, savedAt: 0, ending: null, gold: 0, keys: [], pages: [] }; },
+  fresh(name) { return { v: 3, era: SAVE_ERA, name, area: 'sotao', sx: null, sy: null, lv: 1, exp: 0, hp: 20, items: ['paodequeijo', 'guarana'], mems: [], flags: {}, kills: 0, spares: 0, time: 0, savedAt: 0, ending: null, gold: 0, keys: [], pages: [] }; },
   norm(d) { if (!d) return d; d.gold = d.gold || 0; d.keys = d.keys || []; d.pages = d.pages || []; d.flags = d.flags || {}; d.items = d.items || []; d.mems = d.mems || []; if ((d.v || 1) < 3 && typeof migrate3 === 'function') migrate3(d); d.retratos = d.retratos || []; if (!AREAS[d.area]) { d.area = 'sotao'; d.sx = d.sy = null; } return d; },
-  readLocal(k) { try { return JSON.parse(localStorage.getItem(k || this.key())); } catch (e) { return null; } },
+  readLocal(k) { try { const d = JSON.parse(localStorage.getItem(k || this.key())); return d && d.era === SAVE_ERA ? d : null; } catch (e) { return null; } },
   writeLocal(d) { try { localStorage.setItem(this.key(), JSON.stringify(d)); } catch (e) { } },
   async best() {
     let local = this.readLocal(), cloud = null;
