@@ -48,6 +48,9 @@ function tween(obj, props, dur, ease = EASE.inOut) {
 // ---------- input
 const Input = {
   held: {}, pressed: {}, _p: {}, typed: [], _t: [], block: false,
+  axis: { x: 0, y: 0, on: false }, // analógico do celular (-1..1)
+  // vetor de movimento: analógico (com intensidade) ou teclado (8 direções)
+  move() { const a = this.axis; if (a.on && (a.x || a.y)) return { x: a.x, y: a.y }; let x = (this.h('right') ? 1 : 0) - (this.h('left') ? 1 : 0), y = (this.h('down') ? 1 : 0) - (this.h('up') ? 1 : 0); if (x && y) { x *= 0.7071; y *= 0.7071; } return { x, y }; },
   map: {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
     Enter: 'z', NumpadEnter: 'z', Space: 'z', KeyZ: 'z', // confirmar
@@ -60,7 +63,7 @@ const Input = {
   h(k) { return !!this.held[k]; },
   press(k) { if (!this.held[k]) this._p[k] = true; this.held[k] = true; },
   release(k) { this.held[k] = false; },
-  clear() { this.held = {}; this._p = {}; this.pressed = {}; this._t = []; }
+  clear() { this.held = {}; this._p = {}; this.pressed = {}; this._t = []; this.axis.x = this.axis.y = 0; }
 };
 addEventListener('keydown', e => {
   if (Input.block) return;
@@ -91,7 +94,8 @@ const Mouse = {
   bind(cv) {
     const pos = e => { const r = cv.getBoundingClientRect(); this.x = (e.clientX - r.left) * W / r.width; this.y = (e.clientY - r.top) * H / r.height; };
     cv.addEventListener('pointermove', e => { pos(e); this._m = true; });
-    cv.addEventListener('pointerdown', e => { pos(e); this._m = true; if (e.button === 0) this._c = true; if (e.button === 2) this._b = true; });
+    this.down = e => { pos(e); this._m = true; if (e.button === 0) this._c = true; if (e.button === 2) this._b = true; };
+    cv.addEventListener('pointerdown', this.down);
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('wheel', e => { this._w += Math.sign(e.deltaY); }, { passive: true });
   }

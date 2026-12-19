@@ -79,7 +79,7 @@ const Account = {
     this.isOpen = true; Input.block = true; Input.clear();
     this.el('acc').classList.remove('hidden'); this.el('accMsg').textContent = '';
     this.render();
-    setTimeout(() => { const f = Cloud.user ? this.el('accClose') : (Cloud.ready ? this.el('accEmail') : this.el('accClose')); f && f.focus(); }, 30);
+    if (!TOUCH) setTimeout(() => { const f = Cloud.user ? this.el('accClose') : (Cloud.ready ? this.el('accEmail') : this.el('accClose')); f && f.focus(); }, 30);
   },
   close() {
     this.isOpen = false; this.el('acc').classList.add('hidden'); Input.clear();

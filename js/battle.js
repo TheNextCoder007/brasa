@@ -369,8 +369,7 @@ class Battle {
   updDodge(dt) {
     const p = this.pat; this.pt += dt;
     const focus = Input.h('run'), sp = focus ? 75 : 150;
-    let dx = (Input.h('right') ? 1 : 0) - (Input.h('left') ? 1 : 0), dy = (Input.h('down') ? 1 : 0) - (Input.h('up') ? 1 : 0);
-    if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+    const mv = Input.move(), dx = mv.x, dy = mv.y;
     const s = this.soul, b = this.box;
     s.x += (dx * sp + this.wind.x * (focus ? 0.6 : 1)) * dt; s.y += (dy * sp + this.wind.y) * dt;
     s.x = U.clamp(s.x, b.x + 10, b.x + b.w - 10); s.y = U.clamp(s.y, b.y + 10, b.y + b.h - 10);

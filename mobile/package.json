@@ -1,6 +1,6 @@
 {
   "name": "brasa-mobile",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "BRASA para Android (Capacitor). Por The Next One.",
   "scripts": {

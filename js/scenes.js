@@ -25,7 +25,7 @@ const Boot = {
 
 // ---------- título
 // ---------- aviso de versão nova (só na versão de PC)
-const GAME_VERSION = '2.0.0';
+const GAME_VERSION = '2.0.1';
 function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
 const Updater = {
   desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '',
@@ -174,23 +174,23 @@ class Options {
   constructor() { this.i = 0; this.t = 0; }
   update(dt) {
     this.t += dt; Embers.update(dt, 15);
-    if (Input.p('up')) { this.i = (this.i + 3) % 4; Sound.sfx('move'); }
-    if (Input.p('down')) { this.i = (this.i + 1) % 4; Sound.sfx('move'); }
+    if (Input.p('up')) { this.i = (this.i + 2) % 3; Sound.sfx('move'); }
+    if (Input.p('down')) { this.i = (this.i + 1) % 3; Sound.sfx('move'); }
     const ch = (Input.p('right') ? 1 : 0) - (Input.p('left') ? 1 : 0);
     if (ch && this.i < 2) { const k = this.i === 0 ? 'music' : 'sfx'; Sound.vol[k] = U.clamp(Math.round((Sound.vol[k] + ch * 0.1) * 10) / 10, 0, 1); Sound.applyVol(); Sound.sfx('move'); saveOpts(); }
-    const mc = Mouse.menu(4, i => [110, 138 + i * 56, 440, 40], i => { if (i !== this.i) { this.i = i; Sound.sfx('move'); } });
+    const mc = Mouse.menu(3, i => [110, 138 + i * 56, 440, 40], i => { if (i !== this.i) { this.i = i; Sound.sfx('move'); } });
     if (mc >= 0 && mc < 2 && Mouse.x >= 350) { const k = mc === 0 ? 'music' : 'sfx'; Sound.vol[k] = U.clamp(Math.round((Mouse.x - 360) / 16 + 0.5) / 10, 0, 1); Sound.applyVol(); Sound.sfx('move'); saveOpts(); }
-    if (Input.p('z') || mc >= 2) { if (this.i === 2) toggleFullscreen(); if (this.i === 3) { Sound.sfx('back'); Game.set(Title); } }
+    if ((Input.p('z') || mc >= 2) && this.i === 2) { Sound.sfx('back'); Game.set(Title); }
     if (Input.p('x') || Input.p('c') || Mouse.back) { Sound.sfx('back'); Game.set(Title); }
   }
   draw() {
     Embers.draw(); text('OPÇÕES', 320, 70, { size: 20, ps: true, c: '#ffb347', align: 'center' });
-    const rows = [['MÚSICA', Sound.vol.music], ['EFEITOS', Sound.vol.sfx], ['TELA CHEIA (F4)', null], ['VOLTAR', null]];
+    const rows = [['MÚSICA', Sound.vol.music], ['EFEITOS', Sound.vol.sfx], ['VOLTAR', null]];
     rows.forEach(([s, v], i) => {
       const y = 150 + i * 56; text(s, 150, y, { size: 12, ps: true, c: this.i === i ? '#ffb347' : '#fff' }); if (this.i === i) drawEmber(126, y + 6, 2, this.t);
       if (v != null) { for (let k = 0; k < 10; k++) { ctx.fillStyle = k < Math.round(v * 10) ? '#ff8a2a' : '#333'; ctx.fillRect(360 + k * 16, y - 2, 12, 16); } }
     });
-    if (TOUCH) text('Toque: direcional move • OK confirma • VOLTAR volta • segure CORRER', 320, 400, { size: 22, c: '#777', align: 'center' });
+    if (TOUCH) text('Lado esquerdo: analógico • OK confirma • VOLTAR volta • ❚❚ pausa', 320, 400, { size: 22, c: '#777', align: 'center' });
     else { text('SETAS/WASD mover   •   ENTER/ESPAÇO confirmar   •   ESC voltar/menu', 320, 392, { size: 22, c: '#777', align: 'center' }); text('segure SHIFT: correr e encolher a brasa   •   F4/F11 tela cheia', 320, 416, { size: 22, c: '#777', align: 'center' }); }
   }
 }

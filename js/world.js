@@ -8,7 +8,7 @@ const Dlg = {
   next() {
     const it = this.q.shift();
     if (!it) { this.active = false; this.cur = null; const r = this.res; this.res = null; r && r(this.answer); return; }
-    this.cur = it; this.answer = undefined; const sp = SPK[it.who] || SPK.narr;
+    this.cur = it; this.answer = undefined; this._optR = null; const sp = SPK[it.who] || SPK.narr;
     this.ty = new Typer(it.t, sp.voice); this.csel = 0;
   },
   // layout das opções: em linha se couber, senão em duas colunas (assim nada fica por cima de nada)
@@ -23,7 +23,7 @@ const Dlg = {
   update(dt) {
     if (!this.active) return;
     this.ty.update(dt);
-    if (!this.ty.done) { if (Input.p('x') || Input.p('z')) this.ty.skip(); return; }
+    if (!this.ty.done) { if (Input.p('x') || Input.p('z') || Mouse.tap()) this.ty.skip(); return; }
     const o = this.cur.opts;
     if (o) {
       const L = this._lay; const n = o.length;
@@ -35,10 +35,11 @@ const Dlg = {
         if (Input.p('left') || Input.p('up')) { this.csel = (this.csel + n - 1) % n; Sound.sfx('move'); }
         if (Input.p('right') || Input.p('down')) { this.csel = (this.csel + 1) % n; Sound.sfx('move'); }
       }
-      if (Input.p('z')) { Sound.sfx('ok'); this.answer = this.csel; this.next(); }
+      const mt = this._optR ? Mouse.menu(n, i => this._optR[i], i => { this.csel = i; }) : -1;
+      if (Input.p('z') || mt >= 0) { Sound.sfx('ok'); this.answer = this.csel; this.next(); }
       return;
     }
-    if (Input.p('z')) this.next();
+    if (Input.p('z') || Mouse.tap()) this.next();
   },
   draw() {
     if (!this.active || !this.cur) return;
@@ -54,7 +55,8 @@ const Dlg = {
     drawTyped(this.ty.text, this.ty.n, tx0, y + 18, tw, { size: 30, lh: 30 });
     if (o && this.ty.done) {
       const oy = y + 18 + nl * 30 + 10;
-      o.forEach((s, i) => { const p = lay.pos[i], ox = tx0 + 24 + p.x, yy = oy + p.r * 34; text(s, ox, yy, { size: 30, c: i === this.csel ? '#ffb347' : '#fff' }); if (i === this.csel) drawEmber(ox - 14, yy + 16, 2, Clock.t); });
+      this._optR = [];
+      o.forEach((s, i) => { const p = lay.pos[i], ox = tx0 + 24 + p.x, yy = oy + p.r * 34; setFont(30); this._optR[i] = [ox - 24, yy - 2, ctx.measureText(s).width + 40, 34]; text(s, ox, yy, { size: 30, c: i === this.csel ? '#ffb347' : '#fff' }); if (i === this.csel) drawEmber(ox - 14, yy + 16, 2, Clock.t); });
     } else if (this.ty.done && Math.floor(Clock.t * 3) % 2) { P.at(x + w - 34, y + h - 26, 2); P.r(0, 0, 5, 1, '#fff'); P.r(1, 1, 3, 1, '#fff'); P.r(2, 2, 1, 1, '#fff'); }
   }
 };
@@ -85,6 +87,7 @@ const World = {
   busy: 0, ui: null, t: 0, banner: 0, rain: [], snow: [], tita: { x: 0, y: 0 }, hist: [], excl: 0, enc: -1, titaShow: false, titaLock: false, firstEnter: false,
   slide: null, pushT: 0, lastTile: null, hz: 0,
   get f() { return Save.d.flags; },
+  get mouse() { return TOUCH && (Dlg.active || !!this.ui); },
   enter() { },
   reset() { this.busy = 0; this.ui = null; this.enc = -1; this.titaLock = false; this.slide = null; Dlg.reset(); },
   load(key, spawn) {
@@ -178,20 +181,19 @@ const World = {
     if (this.slide) this.updSlide(dt);
     else {
       // movimento
-      let dx = (Input.h('right') ? 1 : 0) - (Input.h('left') ? 1 : 0), dy = (Input.h('down') ? 1 : 0) - (Input.h('up') ? 1 : 0);
-      p.moving = !!(dx || dy);
-      if (dx) p.dir = dx < 0 ? 'left' : 'right'; if (dy) p.dir = dy < 0 ? 'up' : 'down';
-      if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
+      const mv = Input.move(); let dx = mv.x, dy = mv.y; const mag = Math.hypot(dx, dy);
+      p.moving = mag > 0.01;
+      if (p.moving) { if (Math.abs(dx) > Math.abs(dy) * 1.05) p.dir = dx < 0 ? 'left' : 'right'; else p.dir = dy < 0 ? 'up' : 'down'; }
       const spd = Input.h('run') ? 175 : 115;
       let blocked = false;
       if (p.moving) {
         const nx = p.x + dx * spd * dt; if (this.free(nx, p.y)) p.x = nx; else if (dx) blocked = true;
         const ny = p.y + dy * spd * dt; if (this.free(p.x, ny)) p.y = ny; else if (dy) blocked = true;
-        p.walk += dt * (Input.h('run') ? 11 : 8);
+        p.walk += dt * (Input.h('run') ? 11 : 8) * Math.max(0.5, Math.min(1, mag));
         this.hist.push({ x: p.x, y: p.y }); if (this.hist.length > 40) this.hist.shift();
       }
       // empurrar caixas
-      if (blocked && !(dx && dy)) { this.pushT += dt; if (this.pushT > 0.16) { this.pushT = 0; this.tryPush(); } } else this.pushT = 0;
+      if (blocked && Math.min(Math.abs(dx), Math.abs(dy)) < 0.35 * mag) { this.pushT += dt; if (this.pushT > 0.16) { this.pushT = 0; this.tryPush(); } } else this.pushT = 0;
       if (Input.p('z')) this.interact();
       else if (Input.p('c') || Input.p('x')) { this.ui = { k: 'menu', i: 0 }; Sound.sfx('move'); }
     }
@@ -416,10 +418,11 @@ const World = {
   updUI() {
     const u = this.ui, d = Save.d;
     const nav = (n, horiz) => { if (Input.p(horiz ? 'left' : 'up')) { u.i = (u.i + n - 1) % n; Sound.sfx('move'); } if (Input.p(horiz ? 'right' : 'down')) { u.i = (u.i + 1) % n; Sound.sfx('move'); } };
-    const back = () => Input.p('x') || Input.p('c');
+    const back = () => Input.p('x') || Input.p('c') || Mouse.tap();
+    const tap = (n, rect) => Mouse.menu(n, rect, i => { u.i = i; }) >= 0;
     if (u.k === 'menu') {
       nav(6);
-      if (Input.p('z')) {
+      if (Input.p('z') || tap(6, i => [28, 186 + i * 32, 172, 32])) {
         Sound.sfx('ok');
         if (u.i === 0) { if (d.items.length) this.ui = { k: 'items', i: 0 }; else Sound.sfx('back'); }
         else if (u.i === 1) { if ((d.keys || []).length || (d.pages || []).length) this.ui = { k: 'keys', i: 0 }; else Sound.sfx('back'); }
@@ -431,11 +434,11 @@ const World = {
     } else if (u.k === 'items') {
       if (!d.items.length) { this.ui = { k: 'menu', i: 0 }; return; }
       nav(d.items.length); u.i = Math.min(u.i, d.items.length - 1);
-      if (Input.p('z')) { Sound.sfx('ok'); this.ui = { k: 'itemAct', i: 0, item: u.i }; }
+      if (Input.p('z') || tap(d.items.length, i => [220, 40 + i * 34, 392, 34])) { Sound.sfx('ok'); this.ui = { k: 'itemAct', i: 0, item: u.i }; }
       else if (back()) { this.ui = { k: 'menu', i: 0 }; Sound.sfx('back'); }
     } else if (u.k === 'itemAct') {
       nav(3, true);
-      if (Input.p('z')) {
+      if (Input.p('z') || tap(3, i => [236 + i * 120, 374, 112, 34])) {
         const id = d.items[u.item], it = ITEMS[id]; this.ui = null;
         if (u.i === 0) { d.items.splice(u.item, 1); const mx = stats(d).maxhp, b = d.hp; d.hp = Math.min(mx, d.hp + it.heal); Sound.sfx('heal'); Ach.ate(); this.run(() => say('narr', [`(Você comeu: ${it.name}.)`, '(' + it.eat + ')', d.hp >= mx ? '(CALOR no máximo!)' : `(Recuperou ${d.hp - b} de CALOR.)`])); }
         else if (u.i === 1) this.run(() => say('narr', `(${it.name} — cura ${it.heal >= 999 ? 'tudo' : it.heal}. ${it.desc})`));
@@ -444,11 +447,12 @@ const World = {
     } else if (u.k === 'keys') {
       const L = this.keyList(); if (!L.length) { this.ui = { k: 'menu', i: 1 }; return; }
       nav(L.length); u.i = Math.min(u.i, L.length - 1);
-      if (Input.p('z')) { const it = L[u.i]; this.ui = null; this.run(() => it.page ? say('narr', [`("${it.name}")`, ...it.text]) : say('narr', `(${it.name}: ${it.desc})`)); }
+      const top = Math.max(0, Math.min(u.i - 4, L.length - 10));
+      if (Input.p('z') || Mouse.menu(Math.min(10, L.length - top), j => [220, 40 + j * 34, 392, 34], j => { u.i = top + j; }) >= 0) { const it = L[u.i]; this.ui = null; this.run(() => it.page ? say('narr', [`("${it.name}")`, ...it.text]) : say('narr', `(${it.name}: ${it.desc})`)); }
       else if (back()) { this.ui = { k: 'menu', i: 1 }; Sound.sfx('back'); }
     } else if (u.k === 'mems') {
       nav(d.mems.length);
-      if (Input.p('z')) { const m = MEMS[d.mems[u.i]]; this.ui = null; this.run(() => say('narr', '(' + m.desc + ')')); }
+      if (Input.p('z') || tap(d.mems.length, i => [220, 42 + i * 34, 392, 34])) { const m = MEMS[d.mems[u.i]]; this.ui = null; this.run(() => say('narr', '(' + m.desc + ')')); }
       else if (back()) { this.ui = { k: 'menu', i: 2 }; Sound.sfx('back'); }
     } else if (u.k === 'status') {
       if (back() || Input.p('z')) { this.ui = { k: 'menu', i: 4 }; Sound.sfx('back'); }

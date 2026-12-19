@@ -16,21 +16,30 @@ document.querySelectorAll('#touch .tb').forEach(b => {
   const off = e => { e.preventDefault(); Input.release(k); b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
 });
-// direcional analógico: arrasta o dedo, vale diagonal
+// analógico (estilo Roblox): encosta o dedo em qualquer lugar da metade esquerda, ele nasce ali e segue o dedo
 (() => {
-  const pad = document.getElementById('dpad'), knob = document.getElementById('knob'); if (!pad) return;
-  const dirs = ['up', 'down', 'left', 'right']; let id = null;
-  const set = (dx, dy) => {
-    const r = pad.clientWidth / 2, len = Math.hypot(dx, dy), m = Math.min(len, r * 0.6), a = Math.atan2(dy, dx);
-    knob.style.transform = len ? `translate(${Math.cos(a) * m}px,${Math.sin(a) * m}px)` : '';
-    const dead = r * 0.25, want = { up: dy < -dead && Math.abs(dy) > Math.abs(dx) * 0.45, down: dy > dead && Math.abs(dy) > Math.abs(dx) * 0.45, left: dx < -dead && Math.abs(dx) > Math.abs(dy) * 0.45, right: dx > dead && Math.abs(dx) > Math.abs(dy) * 0.45 };
-    for (const d of dirs) { if (want[d] && !Input.h(d)) Input.press(d); else if (!want[d] && Input.h(d)) Input.release(d); }
+  const zone = document.getElementById('stickZone'), stick = document.getElementById('stick'), knob = document.getElementById('knob'); if (!zone) return;
+  const R = 46, DEAD = 0.12; let id = null, cx = 0, cy = 0;
+  const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const set = (x, y) => {
+    const len = Math.hypot(x, y), cl = Math.min(len, R), a = Math.atan2(y, x);
+    knob.style.transform = len ? `translate(${Math.cos(a) * cl}px,${Math.sin(a) * cl}px)` : '';
+    let m = cl / R; m = m < DEAD ? 0 : Math.min(1, (m - DEAD) / (1 - DEAD - 0.08));
+    Input.axis.on = id !== null; Input.axis.x = m ? Math.cos(a) * m : 0; Input.axis.y = m ? Math.sin(a) * m : 0;
+    // direções "de tecla" pros menus (com folga pra não ficar piscando)
+    for (const [d, [vx, vy]] of Object.entries(dirs)) { const c = Input.axis.x * vx + Input.axis.y * vy, on = Input.h(d); if (!on && c > 0.6) Input.press(d); else if (on && c < 0.4) Input.release(d); }
   };
-  const pos = e => { const b = pad.getBoundingClientRect(); set(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2); };
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); Sound.unlock(); id = e.pointerId; pad.setPointerCapture(id); pos(e); });
-  pad.addEventListener('pointermove', e => { if (e.pointerId === id) pos(e); });
-  const end = e => { if (e.pointerId !== id) return; id = null; set(0, 0); };
-  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+  const inCanvas = e => { const r = canvas.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+  zone.addEventListener('pointerdown', e => {
+    e.preventDefault(); Sound.unlock();
+    if (id !== null) return;
+    if (Mouse.on() && inCanvas(e)) { Mouse.down(e); return; } // tela de menu: o toque vai pro jogo
+    id = e.pointerId; zone.setPointerCapture(id);
+    cx = e.clientX; cy = e.clientY; stick.style.left = cx + 'px'; stick.style.top = cy + 'px'; stick.classList.remove('idle'); set(0, 0);
+  });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === id) set(e.clientX - cx, e.clientY - cy); });
+  const end = e => { if (e.pointerId !== id) return; id = null; set(0, 0); stick.style.left = ''; stick.style.top = ''; stick.classList.add('idle'); };
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
 })();
 Mouse.bind(canvas);
 canvas.addEventListener('pointerdown', () => Sound.unlock());
@@ -60,7 +69,7 @@ function frame(now) {
     ctx.restore();
   } catch (e) { console.error(e); ctx.restore(); }
   FX.draw(); Ach.update(dt); Ach.draw(); Sound.tick();
-  const cur = Mouse.on() ? (Mouse.hover ? 'pointer' : 'default') : 'none'; if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
+  const cur = Mouse.on() && !TOUCH ? (Mouse.hover ? 'pointer' : 'default') : 'none'; if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
   requestAnimationFrame(frame);
 }
 const fontsReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('16px "Press Start 2P"'), document.fonts.load('28px "VT323"')]) : Promise.resolve();
