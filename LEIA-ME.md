@@ -52,7 +52,7 @@ por uma semana são pausados, e é só entrar no painel e clicar em *Restore*.
 
 ## Publicar / atualizar no GitHub Pages (grátis)
 
-O jogo já está publicado. Depois de mudar algo (por exemplo o `config.js`), rode nesta pasta:
+A nuvem deste jogo já está ligada (projeto "Brasa" no Supabase). Depois de mudar algo (por exemplo o `config.js`), rode nesta pasta:
 
 ```
 git add -A

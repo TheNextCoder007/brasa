@@ -31,3 +31,8 @@ create policy "atualizar o proprio save"
   to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- Projetos novos do Supabase não liberam tabelas novas para a API automaticamente.
+-- Só usuários logados podem ler/gravar (e as regras acima limitam ao próprio save).
+grant select, insert, update on public.saves to authenticated;
+revoke all on public.saves from anon;

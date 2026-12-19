@@ -7,6 +7,6 @@
 //  RLS do arquivo supabase.sql. Nunca cole a "service_role" aqui.
 // ============================================================
 window.BRASA_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://ubjstwizwtrznozkxrdv.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_bjTRFUiHhpUwV3I6yi41cw_zrWnan_i'
 };
