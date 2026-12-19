@@ -53,7 +53,7 @@ requestAnimationFrame(() => document.querySelector('.hero').classList.add('lit')
     mola: ['Seu Mola', '• Seu Mola faz "boing" com a boca. Uma caixinha de surpresas que ninguém mais acha assustadora.'],
     sombrinha: ['Sombrinha', '• A chuva cai só em cima dela. A luta é no escuro, e você só enxerga perto da brasa.'],
     traca: ['Dona Traça', '• A avó da Tita. Ela come as páginas das memórias, uma por uma, pra ninguém sofrer com elas.'],
-    pendulo: ['Pêndulo', '• O Pêndulo bate onze e cinquenta e nove. Os ponteiros do relógio giram dentro da caixa.']
+    pendulo: ['Pêndulo', '• Segunda fase: os ponteiros giram AO CONTRÁRIO. "Se você não deixa o tempo parar, eu faço ele voltar!"']
   };
   const tabs = [...document.querySelectorAll('.boss-menu [role=tab]')], img = document.getElementById('bossShot'), txt = document.getElementById('bossText');
   Object.keys(B).forEach(k => { const i = new Image(); i.src = `img/boss_${k}.png`; });

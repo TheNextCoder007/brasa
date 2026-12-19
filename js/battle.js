@@ -157,6 +157,7 @@ class Battle {
   constructor(key, opt = {}) {
     const E = ENEMIES[key]; this.key = key; this.E = E; this.opt = opt;
     this.hp = E.hp; this.calm = 0; this.turn = 0; this.t = 0; this.diff = 1; this.flags = {};
+    const T = BOSS_TIER[key]; this.tier = T; if (T) { this.diff = T.d; this.atk = T.atk; } this.maxDiff = T ? T.d + 0.45 : 1.6;
     this.box = { ...TEXTBOX }; this.boxT = { ...TEXTBOX };
     this.soul = { x: 320, y: 320 }; this.inv = 0; this.bullets = []; this.parts = []; this.nums = []; this.pv = {};
     this.sel = 0; this.sub = 0; this.list = null; this.ex = 320; this.ey = E.ey || 140; this.shakeE = 0; this.alpha = 0; this.hpShow = 0; this.hpDisp = E.hp;
@@ -216,6 +217,7 @@ class Battle {
     }
     if (L.kind === 'mercy') {
       if (i === 1) { Sound.sfx('back'); this.state = 'flee'; this.fleeT = 0; return; }
+      if (this.calm >= 100 && this.tier && this.turn < this.tier.min) return this.say(['• ' + E.name + ' quer parar...', '• ...mas ainda tem coisa presa na garganta. (Aguente mais ' + (this.tier.min - this.turn) + (this.tier.min - this.turn > 1 ? ' turnos.)' : ' turno.)')], () => this.enemyTurn());
       if (this.calm >= 100) {
         if (E.spareLine) { this.bubbleThen(E.spareLine, () => this.doSpare()); } else this.doSpare();
         return;
@@ -263,10 +265,10 @@ class Battle {
     const sa = p.soulAt || [0.5, 0.5]; this.soul.x = b.x + b.w * sa[0]; this.soul.y = b.y + b.h * sa[1];
     if (p.start) p.start(this);
   }
-  endTurn() { this.bullets = []; this.turn++; this.diff = Math.min(1.6, this.diff + 0.05); this.toMenu(); }
+  endTurn() { this.bullets = []; this.turn++; this.diff = Math.min(this.maxDiff, this.diff + 0.05); if (this.E.phase2 && !this.p2 && this.hp > 0 && (this.hp < this.E.hp * 0.5 || this.calm >= 50 || this.turn >= 6)) { this.p2 = true; return this.E.phase2(this); } this.toMenu(); }
   hurt(mult = 1) {
     if (this.inv > 0) return;
-    const dmg = Math.max(1, Math.round(this.E.atk * mult) - this.st.def);
+    const dmg = Math.max(1, Math.round((this.atk || this.E.atk) * mult) - this.st.def);
     Save.d.hp -= dmg; this.inv = 1; this.tookDmg = true; FX.shake(4, 0.2); Sound.sfx('hurt');
     if (Save.d.hp <= 0) { Save.d.hp = 0; this.state = 'dead'; this.deadT = 0; Sound.stopMusic(0.05); Sound.sfx('break'); }
   }
@@ -374,7 +376,7 @@ class Battle {
     s.x += (dx * sp + this.wind.x * (focus ? 0.6 : 1)) * dt; s.y += (dy * sp + this.wind.y) * dt;
     s.x = U.clamp(s.x, b.x + 10, b.x + b.w - 10); s.y = U.clamp(s.y, b.y + 10, b.y + b.h - 10);
     if (this.pt > 0.15) p.tick(this, dt, this.pt);
-    if (this.E.boss && this.E.hp && every(this, '_heal', 3.4)) { const bb = this.boxT; this.add({ x: U.rand(bb.x + 20, bb.x + bb.w - 20), y: U.rand(bb.y + 20, bb.y + bb.h - 20), r: 6, d: 'spark', heal: true, life: 2.4, lit: true }); }
+    if (this.E.boss && this.E.hp && every(this, '_heal', this.tier ? this.tier.heal : 3.4)) { const bb = this.boxT; this.add({ x: U.rand(bb.x + 20, bb.x + bb.w - 20), y: U.rand(bb.y + 20, bb.y + bb.h - 20), r: 6, d: 'spark', heal: true, life: 2.4, lit: true }); }
     const hr = focus ? 3 : 4;
     for (const o of this.bullets) {
       o.t += dt;
@@ -405,7 +407,7 @@ class Battle {
     const E = this.E, t = this.t;
     // fundo
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 0.5; ctx.fillStyle = E.bg || '#222';
+    ctx.globalAlpha = 0.5; ctx.fillStyle = this.bg || E.bg || '#222';
     for (let i = 0; i < 9; i++) { const y = 20 + i * 26 + Math.sin(t + i) * 3; ctx.fillRect(0, Math.round(y), W, 2); }
     for (let i = 0; i < 12; i++) { const x = ((i * 60 + t * 12) % (W + 60)) - 30; ctx.fillRect(Math.round(x), 10, 2, 220); }
     ctx.globalAlpha = 1;

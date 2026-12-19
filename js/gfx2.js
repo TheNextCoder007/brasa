@@ -116,7 +116,7 @@ SPR.poste = (cx, cy, s, t, o = {}) => {
   P.r(1, 3, 6, 3, o.lit ? '#ffe9a0' : '#3a3e4a'); if (o.lit) P.r(2, 3, 4, 1, '#fff'); else P.px(3, 4, '#5a5e6a');
 }; SPRH.poste = 0;
 SPR.alavanca = (cx, cy, s, t, o = {}) => {
-  P.at(cx, cy, 2); P.r(-5, 4, 10, 4, '#4a4a52'); P.r(-4, 3, 8, 1, '#6a6a72');
+  P.at(cx, cy, 2); P.r(-5, 4, 10, 4, o.col || '#4a4a52'); P.r(-4, 3, 8, 1, o.col ? 'rgba(255,255,255,.35)' : '#6a6a72');
   const a = o.on ? 0.6 : -0.6; P.l(0, 4, Math.round(Math.sin(a) * 9), 4 - Math.round(Math.cos(a) * 9), '#8a8a92'); P.c(Math.round(Math.sin(a) * 9), 4 - Math.round(Math.cos(a) * 9), 2, o.on ? '#3ad88a' : '#e84a3a');
 }; SPRH.alavanca = 4;
 SPR.antenaObj = (cx, cy, s, t, o = {}) => {

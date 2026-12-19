@@ -88,6 +88,9 @@ h2 { font: 26px/1.4 var(--px); margin: 0 0 18px; color: var(--ember); text-shado
 .tita-say img { width: 96px; flex: none; animation: flutter 1.2s steps(2) infinite; }
 .tita-say .gbox { flex: 1; font-size: 24px; }
 @keyframes flutter { 50% { transform: translateY(-6px); } }
+.retrato { margin: 0 0 37px; max-width: 420px; transform: rotate(-2deg); }
+.retrato img { width: 100%; display: block; border: 6px solid #f4ecd8; box-shadow: 0 10px 24px rgba(40, 20, 0, .35); }
+.retrato figcaption { font-size: 20px; color: #8a6a4a; margin-top: 10px; }
 
 /* ---------- cenários ---------- */
 .places { padding: 110px 0; background: linear-gradient(var(--night), #1a1030); }

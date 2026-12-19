@@ -2,6 +2,20 @@
 
 Só a versão mais nova fica disponível pra baixar, em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest) ou no site https://brasa-jogo.vercel.app. As anteriores ficam aqui só como histórico.
 
+## v3.0.0 — O Álbum da Vó
+- História principal refeita: agora são 11 capítulos encadeados, e cada lugar continua o anterior. Do sótão você cai no porão, do porão chega na costuraria, e assim por diante até a Torre.
+- Personagem novo que guia a história: o Álbum, que perdeu as 9 fotos da dona da casa. Cada capítulo devolve um retrato, com um flashback da vida dela.
+- O Saco, um vilão que te persegue pelo Avesso, com duas fugas e um confronto final em que você decide o que fazer com ele.
+- 25 mapas maiores e sem formato de caixa: pontes sobre abismos, telhados, prédios com andares, um porão alagado, labirintos e uma torre de 3 andares.
+- Quebra-cabeças bem mais difíceis: caixas, canos, bordado, charadas, a Câmara dos Dominós, antenas, rádio, carrossel, postes ligados por fios, dois lagos de gelo, a palavra da biblioteca, o bolo da vó com senha na geladeira, as engrenagens e o relógio.
+- Personagens obrigatórios contam a história, como o Chapéu-Coco, a Prefeita, o Seu Apito, o Boneco de Neve e a Galinha de Louça. Os outros ficam pras missões opcionais.
+- Menos inimigos, mais bem distribuídos pelos mapas.
+- Chefes muito mais difíceis, com ataques finais novos. O Pêndulo tem uma segunda fase. Ao perder uma luta de chefe, dá pra TENTAR DE NOVO na hora.
+- Cenas depois de cada chefe, nos dois caminhos (poupar ou apagar).
+- 51 conquistas (eram 38).
+- Versões antigas instaladas deixam de abrir o jogo e pedem pra baixar a nova.
+- Seu save da 2.x continua valendo: você volta pro começo do capítulo onde parou, com tudo de antes já feito.
+
 ## v2.0.2
 - Os créditos agora contam que o BRASA é totalmente inspirado em UNDERTALE, de Toby Fox.
 - Saiu a opção INSTALAR do menu da versão de navegador.

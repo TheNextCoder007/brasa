@@ -66,10 +66,11 @@ const Dlg = {
 //  '#' parede  ' ' vazio  '.' chão  ',' tapete/caminho  '~' chão decorado  '"' mato/neve (anda)  'o' '|' objetos sólidos  '$' água/buraco (sólido)
 //  'P' início  'S' lareira  a-z entidades (exceto o)  0-9 gatilhos (ao pisar)  '<' '>' '^' 'v' 'E' saídas
 //  'A'-'Z' portas (A.doors)  '%' parede falsa (segredo)  '+' alfinete (volta pro começo)  '=' costura (caminho seguro)  '*' gelo  '_' placa de pressão
+//  ':' ponte (anda)  ';' abismo (sólido)  '-' escada (anda)   A.mods(f, W) troca tiles conforme o progresso
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const SOLID_ENT = new Set(['npc', 'sign', 'save', 'boss', 'push', 'lamp']);
 const EXIT_CH = '<>^vE';
-const WALK_CH = '.,~"=_+*%P';
+const WALK_CH = '.,~"=_+*%P:-';
 const SAVE_LINES = {
   sotao: '(A lareirinha acende sozinha. O calor volta pro seu peito.)',
   costuraria: '(Cheiro de linha e chá de camomila. Você se sente costurado de volta.)',
@@ -80,7 +81,9 @@ const SAVE_LINES = {
   quintal: '(Uma lareira no meio da neve. Seus dedos agradecem.)',
   biblioteca: '(O fogo lê junto com você. Baixinho.)',
   cozinha: '(É o forno. Tá quentinho. Cheira a domingo.)',
-  torre: '(Tique. Taque. O fogo não liga pro tempo.)'
+  torre: '(Tique. Taque. O fogo não liga pro tempo.)',
+  porao: '(Uma lareira de ferro, enferrujada. Ainda esquenta. Teimosa.)',
+  torre3: '(Lá no alto, o fogo dança no vento do mostrador.)'
 };
 const World = {
   key: null, A: null, map: null, mw: 0, mh: 0, ents: [], p: { x: 0, y: 0, dir: 'down', walk: 0, moving: false }, cam: { x: 0, y: 0 },
@@ -104,14 +107,16 @@ const World = {
         if (def) { const e = this.mkEnt(def, x, y); e.ch = c; if (!this.isGone(e)) this.ents.push(e); }
       }
     }
+    if (A.mods) for (const [x, y, c] of (A.mods(this.f, this) || [])) if (this.map[y] && x >= 0 && x < this.mw) this.map[y][x] = c;
     let sp = start;
-    if (spawn === 'save') { const s = this.ents.find(e => e.type === 'save'); if (s) sp = { x: s.tx, y: s.ty + 1 }; }
+    if (spawn === 'save') { const d = Save.d || {}, s = this.ents.find(e => e.type === 'save' && e.tx === d.sx && e.ty === d.sy) || this.ents.find(e => e.type === 'save'); if (s) sp = { x: s.tx, y: s.ty + 1 }; }
     else if (spawn) { const m = this.findSpawn(spawn); if (m) sp = m; }
     this.p.x = sp.x * TS + 16; this.p.y = sp.y * TS + 28; this.p.dir = this.spawnDir || 'down'; this.p.moving = false; this.spawnDir = null;
     this.hist = []; this.tita.x = this.p.x + 30; this.tita.y = this.p.y - 44; this.titaShow = !!this.f.tita && !A.noTita;
-    this.ui = null; this.banner = 3; this.enc = -1; this.excl = 0; this.rain = []; this.snow = []; this.slide = null; this.pushT = 0;
+    this.ui = null; this.banner = 3; this.enc = -1; this.camLock = null; this.trail = null; this.excl = 0; this.rain = []; this.snow = []; this.slide = null; this.pushT = 0;
     this.lastTile = this.tileKey(this.p.x, this.p.y - 4);
     this.firstEnter = !this.f['seen_' + key]; this.f['seen_' + key] = true;
+    if (this.firstEnter && A.chapter) { Chapter.show(A.chapter, A.name); this.banner = 0; }
     this.f.visited = this.f.visited || {}; if (!this.f.visited[key] && A.count !== false) { this.f.visited[key] = 1; if (Object.keys(this.f.visited).length >= 10) Ach.give('turista'); }
     if (A.after) A.after(this);
     Sound.play(A.music);
@@ -129,7 +134,7 @@ const World = {
     }
     return m;
   },
-  begin() { if (this.A.enter) this.run(() => this.A.enter(this, this.firstEnter)); },
+  begin() { if (this.A.enter) this.run(async () => { if (Chapter.on) await wait(2.6); await this.A.enter(this, this.firstEnter); }); },
   async go(key, at) {
     this.slide = null; Sound.sfx('door'); await FX.fadeTo(1, 0.35); this.load(key, at); this.begin(); await FX.fadeTo(0, 0.35);
   },
@@ -151,7 +156,7 @@ const World = {
   solidAt(tx, ty, forPush) {
     if (tx < 0 || ty < 0 || tx >= this.mw || ty >= this.mh) return true;
     const c = this.map[ty][tx];
-    if (c === '#' || c === ' ' || c === 'o' || c === '|' || c === '$') return true;
+    if (c === '#' || c === ' ' || c === 'o' || c === '|' || c === '$' || c === ';') return true;
     if (this.isDoorCh(c)) return !this.doorOpen(c);
     if (forPush && (EXIT_CH.includes(c) || c === '%' || (c >= '0' && c <= '9'))) return true;
     for (const e of this.ents) if ((SOLID_ENT.has(e.type) || e.solid) && e.tx === tx && e.ty === ty && !e.ghost) return true;
@@ -167,7 +172,7 @@ const World = {
   ptile() { return { tx: Math.floor(this.p.x / TS), ty: Math.floor((this.p.y - 4) / TS) }; },
 
   update(dt) {
-    this.t += dt; if (this.banner > 0) this.banner -= dt; if (this.excl > 0) this.excl -= dt; if (this.hz > 0) this.hz -= dt;
+    this.t += dt; this.dt = dt; if (this.banner > 0) this.banner -= dt; if (this.excl > 0) this.excl -= dt; if (this.hz > 0) this.hz -= dt;
     if (this.enc >= 0) this.enc += dt;
     if (this.A.rain) this.updRain(dt);
     if (this.A.snow) this.updSnow(dt);
@@ -176,7 +181,7 @@ const World = {
     for (const e of this.ents) if (e.anim) e.anim(e, dt, this);
     if (Dlg.active) { Dlg.update(dt); this.updEnts(dt, true); this.updCam(); return; }
     if (this.ui) { this.updUI(); this.updCam(); return; }
-    if (this.busy > 0 || this.enc >= 0) { this.p.moving = false; this.updEnts(dt, true); this.updCam(); return; }
+    if (this.busy > 0 || this.enc >= 0) { this.p.moving = !!this.p.cut; this.updEnts(dt, true); this.updCam(); return; }
     const p = this.p;
     if (this.slide) this.updSlide(dt);
     else {
@@ -191,6 +196,7 @@ const World = {
         const ny = p.y + dy * spd * dt; if (this.free(p.x, ny)) p.y = ny; else if (dy) blocked = true;
         p.walk += dt * (Input.h('run') ? 11 : 8) * Math.max(0.5, Math.min(1, mag));
         this.hist.push({ x: p.x, y: p.y }); if (this.hist.length > 40) this.hist.shift();
+        if (this.trail) { const l = this.trail[this.trail.length - 1]; if (!l || U.dist(l.x, l.y, p.x, p.y) > 6) { this.trail.push({ x: p.x, y: p.y }); if (this.trail.length > 3000) this.trail.shift(); } }
       }
       // empurrar caixas
       if (blocked && Math.min(Math.abs(dx), Math.abs(dy)) < 0.35 * mag) { this.pushT += dt; if (this.pushT > 0.16) { this.pushT = 0; this.tryPush(); } } else this.pushT = 0;
@@ -270,9 +276,11 @@ const World = {
   platesDone() { let tot = 0, on = 0; for (let y = 0; y < this.mh; y++) for (let x = 0; x < this.mw; x++) if (this.map[y][x] === '_') { tot++; if (this.ents.some(e => e.type === 'push' && e.tx === x && e.ty === y)) on++; } return { tot, on }; },
   updCam(snap) {
     const vw = W, vh = H, mw = this.mw * TS, mh = this.mh * TS;
-    let tx = this.p.x - vw / 2, ty = this.p.y - 16 - vh / 2;
+    const fx = this.camLock ? this.camLock.x : this.p.x, fy = this.camLock ? this.camLock.y : this.p.y - 16;
+    let tx = fx - vw / 2, ty = fy - vh / 2;
     tx = mw <= vw ? (mw - vw) / 2 : U.clamp(tx, 0, mw - vw); ty = mh <= vh ? (mh - vh) / 2 : U.clamp(ty, 0, mh - vh);
-    if (snap) { this.cam.x = tx; this.cam.y = ty; } else { this.cam.x = U.lerp(this.cam.x, tx, 0.2); this.cam.y = U.lerp(this.cam.y, ty, 0.2); }
+    const k = this.camLock ? 0.06 : 0.2;
+    if (snap) { this.cam.x = tx; this.cam.y = ty; } else { this.cam.x = U.lerp(this.cam.x, tx, k); this.cam.y = U.lerp(this.cam.y, ty, k); }
   },
   updTita(dt) {
     if (!this.titaShow || this.titaLock) return;
@@ -282,6 +290,7 @@ const World = {
   },
   updEnts(dt, frozen) {
     const p = this.p;
+    for (const e of this.ents) if (e.type === 'chaser' && !frozen && !this.slide && (!e.activeIf || e.activeIf(this.f, this))) this.updChaser(e, dt);
     for (const e of this.ents) {
       if (e.type !== 'enemy') continue;
       if (e.cool > 0) e.cool -= dt;
@@ -295,6 +304,32 @@ const World = {
       if (d < 24 && e.cool <= 0 && !this.slide) { this.encounter(e); break; }
     }
   },
+  // perseguidor (ex.: o Saco no porão): anda atrás de você contornando parede; se encostar, chama e.caught
+  updChaser(e, dt) {
+    if (e.caughtNow || e.paused) return;
+    const p = this.p, sp = e.speed || 100, tr = this.trail || (this.trail = []);
+    if (U.dist(e.x, e.y, p.x, p.y) < 20) { e.caughtNow = true; this.run(async () => { if (e.caught) await e.caught(this, e); e.caughtNow = false; }); return; }
+    // segue o rastro exato que você deixou (nunca fica preso numa parede)
+    e.ti = e.ti || 0; while (e.ti < tr.length && U.dist(e.x, e.y, tr[e.ti].x, tr[e.ti].y) < 5) e.ti++;
+    const g = e.ti < tr.length ? tr[e.ti] : p, d = U.dist(e.x, e.y, g.x, g.y);
+    if (d > 0.5) { const k = Math.min(1, sp * dt / d); e.x += (g.x - e.x) * k; e.y += (g.y - e.y) * k; }
+    e.tx = Math.floor(e.x / TS); e.ty = Math.floor((e.y - 4) / TS);
+  },
+  // ---------- ajudantes de cutscene
+  ent(ch) { return this.ents.find(e => e.ch === ch); },
+  async walkP(tx, ty, spd = 110) {
+    const p = this.p;
+    for (const [x, y] of [[tx * TS + 16, p.y], [tx * TS + 16, ty * TS + 28]]) {
+      const d = U.dist(p.x, p.y, x, y); if (d < 1) continue;
+      p.dir = Math.abs(x - p.x) > Math.abs(y - p.y) ? (x < p.x ? 'left' : 'right') : (y < p.y ? 'up' : 'down');
+      p.moving = true; p.cut = true; const x0 = p.x, y0 = p.y;
+      await new Promise(res => Clock.list.push({ e: 0, d: d / spd, res, fn: k => { p.x = U.lerp(x0, x, k); p.y = U.lerp(y0, y, k); p.walk = (p.walk || 0) + 0.14; this.hist.push({ x: p.x, y: p.y }); if (this.hist.length > 40) this.hist.shift(); } }));
+    }
+    p.moving = false; p.cut = false; this.lastTile = this.tileKey(p.x, p.y - 4);
+  },
+  walkE(e, tx, ty, spd = 90) { const x = tx * TS + 16, y = ty * TS + 28, T = Math.max(0.05, U.dist(e.x, e.y, x, y) / spd); e.tx = tx; e.ty = ty; return tween(e, { x, y }, T, EASE.lin); },
+  async pan(tx, ty, hold = 0) { this.camLock = { x: tx * TS + 16, y: ty * TS + 12 }; await wait(1.0 + hold); },
+  unpan() { this.camLock = null; return wait(0.6); },
   interact() {
     const [dx, dy] = DIRV[this.p.dir], px = this.p.x + dx * 24, py = this.p.y - 8 + dy * 24;
     const tx = Math.floor(px / TS), ty = Math.floor(py / TS);
@@ -316,6 +351,7 @@ const World = {
     });
   },
   async lamp(e) {
+    if (this.A.lampToggle) return this.A.lampToggle(this, e);
     const id = 'lamp_' + e.uid;
     if (this.f[id]) return say('narr', e.litText || '(O poste está aceso. A chuva brilha em volta dele.)');
     this.f[id] = 1; Sound.sfx('flame'); FX.doFlash('255,210,120', 0.25);
@@ -396,11 +432,13 @@ const World = {
     });
   },
   battle(key, opt = {}) {
+    this.lastBattle = { key, snap: JSON.stringify(Save.d) };
     return new Promise(res => {
       this.enc = 0; Sound.stopMusic(0.1);
       wait(0.75).then(() => {
         this.enc = -1;
-        Game.set(new Battle(key, Object.assign({}, opt, { onEnd: r => { Game.set(World); Sound.play(this.A.music); FX.fade = 1; FX.fadeTo(0, 0.35); res(r); } })));
+        const o = Object.assign({}, opt, { onEnd: r => { this.lastBattle = null; Game.set(World); Sound.play(this.A.music); FX.fade = 1; FX.fadeTo(0, 0.35); res(r); } });
+        this.lastBattle.opt = o; Game.set(new Battle(key, o));
       });
     });
   },
@@ -426,7 +464,7 @@ const World = {
         Sound.sfx('ok');
         if (u.i === 0) { if (d.items.length) this.ui = { k: 'items', i: 0 }; else Sound.sfx('back'); }
         else if (u.i === 1) { if ((d.keys || []).length || (d.pages || []).length) this.ui = { k: 'keys', i: 0 }; else Sound.sfx('back'); }
-        else if (u.i === 2) { if (d.mems.length) this.ui = { k: 'mems', i: 0 }; else Sound.sfx('back'); }
+        else if (u.i === 2) { if (this.memList().length) this.ui = { k: 'mems', i: 0 }; else Sound.sfx('back'); }
         else if (u.i === 3) { this.ui = null; this.run(() => this.titaHint()); }
         else if (u.i === 4) this.ui = { k: 'status', i: 0 };
         else { this.ui = null; this.run(async () => { const c = await ask('narr', 'Voltar ao título? O que não foi salvo na lareira se perde.', ['Não', 'Sim']); if (c === 1) { await FX.fadeTo(1, 0.4); Game.set(Title); FX.fadeTo(0, 0.4); } }); }
@@ -451,13 +489,17 @@ const World = {
       if (Input.p('z') || Mouse.menu(Math.min(10, L.length - top), j => [220, 40 + j * 34, 392, 34], j => { u.i = top + j; }) >= 0) { const it = L[u.i]; this.ui = null; this.run(() => it.page ? say('narr', [`("${it.name}")`, ...it.text]) : say('narr', `(${it.name}: ${it.desc})`)); }
       else if (back()) { this.ui = { k: 'menu', i: 1 }; Sound.sfx('back'); }
     } else if (u.k === 'mems') {
-      nav(d.mems.length);
-      if (Input.p('z') || tap(d.mems.length, i => [220, 42 + i * 34, 392, 34])) { const m = MEMS[d.mems[u.i]]; this.ui = null; this.run(() => say('narr', '(' + m.desc + ')')); }
+      const ML = this.memList(); nav(ML.length); u.i = Math.min(u.i, ML.length - 1);
+      const top = Math.max(0, Math.min(u.i - 4, ML.length - 10));
+      if (Input.p('z') || Mouse.menu(Math.min(10, ML.length - top), j => [220, 42 + j * 34, 392, 34], j => { u.i = top + j; }) >= 0) { const m = ML[u.i]; this.ui = null; if (m.ret) replayRetrato(m.id); else this.run(() => say('narr', '(' + m.desc + ')')); }
       else if (back()) { this.ui = { k: 'menu', i: 2 }; Sound.sfx('back'); }
     } else if (u.k === 'status') {
       if (back() || Input.p('z')) { this.ui = { k: 'menu', i: 4 }; Sound.sfx('back'); }
     }
   },
+  memList() { const d = Save.d; return [...d.mems.map(id => ({ ...MEMS[id], id })), ...RETRATO_ORDEM.filter(id => (d.retratos || []).includes(id)).map(id => ({ name: `Retrato ${RETRATOS[id].year}`, id, ret: true }))]; },
+  // recoloca as caixas no lugar original (puxar a cordinha)
+  resetPush() { const p = { ...this.p }; this.load(this.key); Object.assign(this.p, p); this.banner = 0; this.updCam(true); },
   keyList() { const d = Save.d; return [...(d.keys || []).map(id => KEYITEMS[id]).filter(Boolean), ...(d.pages || []).map(id => ({ ...PAGES[id], name: 'Diário: ' + PAGES[id].title, page: true }))]; },
   async titaHint() {
     if (!this.f.tita || this.A.noTita) return say('narr', '(Você chama a Tita... mas ela não está aqui.)');
@@ -470,7 +512,7 @@ const World = {
     text(d.name, 44, 38, { size: 30 }); text('LV ' + d.lv, 44, 70, { size: 24, c: '#ccc' }); text(`CALOR ${d.hp}/${st.maxhp}`, 44, 94, { size: 24, c: '#ffb347' }); text(`FICHAS ${d.gold || 0}`, 44, 118, { size: 24, c: '#ffd24a' });
     uiBox(24, 170, 180, 224);
     this.MENU.forEach((s, i) => {
-      const dim = (i === 0 && !d.items.length) || (i === 1 && !(d.keys || []).length && !(d.pages || []).length) || (i === 2 && !d.mems.length) || (i === 3 && !this.f.tita);
+      const dim = (i === 0 && !d.items.length) || (i === 1 && !(d.keys || []).length && !(d.pages || []).length) || (i === 2 && !this.memList().length) || (i === 3 && !this.f.tita);
       text(s, 64, 192 + i * 32, { size: 12, ps: true, c: dim ? '#666' : '#fff' });
       if (u.k === 'menu' && u.i === i) drawEmber(46, 198 + i * 32, 2, this.t);
     });
@@ -487,9 +529,10 @@ const World = {
       text(`diário ${(d.pages || []).length}/${PAGE_COUNT}`, 600, 392, { size: 22, c: '#888', align: 'right' });
     }
     if (u.k === 'mems') {
-      uiBox(216, 24, 400, 230);
-      d.mems.forEach((id, i) => { text(MEMS[id].name, 256, 46 + i * 34, { size: 30, c: '#ffe9a0' }); if (u.i === i) drawEmber(236, 62 + i * 34, 2, this.t); });
-      text(`${d.mems.length}/4 lembranças`, 600, 218, { size: 24, c: '#999', align: 'right' });
+      const ML = this.memList(), top = Math.max(0, Math.min(u.i - 4, ML.length - 10));
+      uiBox(216, 24, 400, 400);
+      ML.slice(top, top + 10).forEach((m, j) => { const i = top + j; text(m.name, 256, 46 + j * 34, { size: 28, c: m.ret ? '#e8d0a0' : '#ffe9a0' }); if (u.i === i) drawEmber(236, 62 + j * 34, 2, this.t); });
+      text(`lembranças ${d.mems.length}/4   retratos ${(d.retratos || []).length}/9`, 600, 392, { size: 22, c: '#888', align: 'right' });
     }
     if (u.k === 'status') {
       uiBox(216, 24, 400, 400);
@@ -513,8 +556,10 @@ const World = {
       let kind = 'floor';
       if (c === '#' || c === '%') { const below = this.map[ty + 1] && this.map[ty + 1][tx]; kind = (below && !wallish(below)) ? 'wallFace' : 'wallTop'; }
       else if (c === ' ') kind = 'void'; else if (c === ',') kind = 'alt'; else if (c === '~') kind = 'deco'; else if (c === '"') kind = 'grass';
+      else if (c === ':') kind = 'bridge'; else if (c === ';') kind = 'abyss'; else if (c === '-') kind = 'stairs';
       else if (c === '$') kind = 'liquid'; else if (c === '*') kind = 'ice'; else if (c === '_') kind = 'plate'; else if (c === '=') kind = 'stitch'; else if (c === '+') kind = 'pins';
-      ctx.drawImage(tileCanvas(th, kind, v), tx * TS, ty * TS);
+      if (kind === 'abyss') { const up = this.map[ty - 1] && this.map[ty - 1][tx]; ctx.drawImage(tileCanvas(th, up && up !== ';' && !wallish(up) ? 'abyssEdge' : 'abyss', v), tx * TS, ty * TS); }
+      else ctx.drawImage(tileCanvas(th, kind, v), tx * TS, ty * TS);
       if (c === '$' && THEMES[th].liquidAnim) { ctx.fillStyle = `rgba(255,255,255,${0.05 + 0.05 * Math.sin(t * 2 + tx + ty)})`; ctx.fillRect(tx * TS + 6, ty * TS + 10 + Math.round(Math.sin(t * 2 + tx) * 3), 12, 2); }
       if (c === 'o' || c === '|') objs.push({ y: ty * TS + 28, f: () => (DECOR[th][c])(tx * TS + 16, ty * TS + 30, tx, ty) });
       if (this.isDoorCh(c) && !this.doorOpen(c)) { const d = this.door(c); drawDoor(th, tx * TS, ty * TS, this.f.cost_keys || 0, d && d.style, c); }
@@ -534,6 +579,7 @@ const World = {
     if (A.snow) { ctx.fillStyle = 'rgba(240,248,255,.85)'; for (const s of this.snow) ctx.fillRect(Math.round(s.x), Math.round(s.y), s.s * 2, s.s * 2); }
     if (this.banner > 0) { const a = Math.min(1, this.banner, (3 - this.banner) * 2); ctx.globalAlpha = Math.max(0, a); text('— ' + A.name + ' —', W / 2, 26, { size: 14, ps: true, c: '#fff', align: 'center', shadow: '#000' }); ctx.globalAlpha = 1; }
     if (A.hud) A.hud(this);
+    if (Chapter.on) Chapter.draw(this.dt || 1 / 60);
     if (this.ui) this.drawUI();
     Dlg.top = this.p.y - cy > H - 190; Dlg.draw();
     if (this.enc >= 0) {

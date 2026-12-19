@@ -44,8 +44,8 @@ function stats(d) { return { maxhp: 16 + 4 * d.lv, atk: 6 + 2 * d.lv, def: Math.
 const Save = {
   d: null,
   key(uid) { return 'brasa_save_' + (uid || (Cloud.user ? Cloud.user.id : 'guest')); },
-  fresh(name) { return { v: 1, name, area: 'sotao', sx: null, sy: null, lv: 1, exp: 0, hp: 20, items: ['paodequeijo', 'guarana'], mems: [], flags: {}, kills: 0, spares: 0, time: 0, savedAt: 0, ending: null, gold: 0, keys: [], pages: [] }; },
-  norm(d) { if (!d) return d; d.gold = d.gold || 0; d.keys = d.keys || []; d.pages = d.pages || []; d.flags = d.flags || {}; d.items = d.items || []; d.mems = d.mems || []; if (!AREAS[d.area]) { d.area = 'sotao'; d.sx = d.sy = null; } return d; },
+  fresh(name) { return { v: 3, name, area: 'sotao', sx: null, sy: null, lv: 1, exp: 0, hp: 20, items: ['paodequeijo', 'guarana'], mems: [], flags: {}, kills: 0, spares: 0, time: 0, savedAt: 0, ending: null, gold: 0, keys: [], pages: [] }; },
+  norm(d) { if (!d) return d; d.gold = d.gold || 0; d.keys = d.keys || []; d.pages = d.pages || []; d.flags = d.flags || {}; d.items = d.items || []; d.mems = d.mems || []; if ((d.v || 1) < 3 && typeof migrate3 === 'function') migrate3(d); d.retratos = d.retratos || []; if (!AREAS[d.area]) { d.area = 'sotao'; d.sx = d.sy = null; } return d; },
   readLocal(k) { try { return JSON.parse(localStorage.getItem(k || this.key())); } catch (e) { return null; } },
   writeLocal(d) { try { localStorage.setItem(this.key(), JSON.stringify(d)); } catch (e) { } },
   async best() {
