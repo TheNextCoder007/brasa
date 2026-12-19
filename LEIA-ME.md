@@ -45,7 +45,7 @@ No título, **SAIR** fecha o jogo (no PC e no Android).
 
 No celular aparecem botões na tela.
 
-**Para abrir no PC:** dê dois cliques no `index.html`. Para jogar pela internet: **https://brasa-jogo.vercel.app** (cópia reserva: https://thenextcoder007.github.io/brasa/).
+**Para abrir no PC:** dê dois cliques no `index.html`. Para jogar pela internet: **https://brasa-jogo.vercel.app**.
 
 ## Ligar o save na nuvem (grátis, uns 5 minutos)
 

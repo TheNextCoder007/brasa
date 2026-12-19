@@ -32,7 +32,7 @@ const Updater = {
   desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '',
   async check() {
     if (!(this.desktop || this.android) || this.checked) return; this.checked = true;
-    for (const src of ['https://brasa-jogo.vercel.app/version.json', 'https://thenextcoder007.github.io/brasa/version.json']) {
+    for (const src of ['https://brasa-jogo.vercel.app/version.json']) {
       try {
         const r = await fetch(src + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue;
         const j = await r.json();
