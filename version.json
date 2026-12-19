@@ -1,9 +1,9 @@
 {
-  "version": "1.0.2",
-  "min": "1.0.2",
-  "exe": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.2/BRASA-1.0.2.exe",
-  "appimage": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.2/BRASA-1.0.2.AppImage",
-  "apk": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.2/BRASA-1.0.2.apk",
-  "url": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.2/BRASA-1.0.2.exe",
+  "version": "1.0.3",
+  "min": "1.0.3",
+  "exe": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.3/BRASA-1.0.3.exe",
+  "appimage": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.3/BRASA-1.0.3.AppImage",
+  "apk": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.3/BRASA-1.0.3.apk",
+  "url": "https://github.com/TheNextCoder007/brasa/releases/download/v1.0.3/BRASA-1.0.3.exe",
   "page": "https://github.com/TheNextCoder007/brasa/releases/latest"
 }
