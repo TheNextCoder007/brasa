@@ -2,6 +2,10 @@
 
 Só a versão mais nova fica disponível pra baixar, em [Releases](https://github.com/TheNextCoder007/brasa/releases/latest) ou no site https://brasa-jogo.vercel.app. As anteriores ficam aqui só como histórico. As versões 0.x foram as de teste, antes do jogo ficar pronto.
 
+## v1.0.1
+- ESQUECI A SENHA na tela da nuvem: chega um e-mail pra trocar a senha.
+- No celular, os textos não saem mais dos botões quando a fonte do Android está aumentada.
+
 ## v1.0.0 — O Álbum da Vó (a versão de verdade)
 - História principal refeita: agora são 11 capítulos encadeados, e cada lugar continua o anterior. Do sótão você cai no porão, do porão chega na costuraria, e assim por diante até a Torre.
 - Personagem novo que guia a história: o Álbum, que perdeu as 9 fotos da dona da casa. Cada capítulo devolve um retrato, com um flashback da vida dela.

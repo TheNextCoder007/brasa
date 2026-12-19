@@ -17,7 +17,7 @@ const Cloud = {
       this.sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
       this.ready = true;
       this.sb.auth.getSession().then(({ data }) => { this.user = (data && data.session && data.session.user) || null; if (Game.scene && Game.scene.refresh) Game.scene.refresh(); });
-      this.sb.auth.onAuthStateChange((_e, s) => { this.user = (s && s.user) || null; });
+      this.sb.auth.onAuthStateChange((ev, s) => { this.user = (s && s.user) || null; if (ev === 'PASSWORD_RECOVERY') setTimeout(() => Account.openRecovery(), 0); });
     } catch (e) { console.warn('Nuvem indisponível', e); this.ready = false; }
   },
   err(e) {
@@ -110,17 +110,20 @@ const Account = {
       st.innerHTML = 'A nuvem ainda não foi configurada neste jogo.<br>Seu progresso fica salvo <b>neste navegador</b>.<br><br>(Quem cuida do jogo: veja o LEIA-ME.md.)';
       this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.add('hidden'); return;
     }
-    if (Cloud.user) {
+    if (Cloud.user && this.mode !== 'newpw') {
       st.innerHTML = 'Conectado como<br><b style="color:#fff">' + escapeHtml(Cloud.user.email || '') + '</b><br>Seus saves vão pra nuvem automaticamente.';
       this.el('accForm').classList.add('hidden'); this.el('accReset').classList.add('hidden'); this.el('accLogged').classList.remove('hidden');
-    } else if (this.mode === 'reset') {
-      st.innerHTML = 'Mandamos um código pro e-mail<br><b style="color:#fff">' + escapeHtml(this.el('accEmail').value.trim()) + '</b><br>Olhe também no spam.';
+    } else if (this.mode === 'reset' || this.mode === 'newpw') {
+      const np = this.mode === 'newpw';
+      st.innerHTML = np ? 'Escolha sua senha nova.' : 'Mandamos um e-mail pra<br><b style="color:#fff">' + escapeHtml(this.el('accEmail').value.trim()) + '</b><br>Se vier um código, digite aqui. Se vier um link, toque nele. Olhe também no spam.';
+      for (const id of ['accCode', 'accCodeL', 'accResend']) this.el(id).classList.toggle('hidden', np);
       this.el('accForm').classList.add('hidden'); this.el('accLogged').classList.add('hidden'); this.el('accReset').classList.remove('hidden');
     } else {
       st.innerHTML = 'Entre ou crie uma conta pra guardar o progresso na nuvem e continuar em qualquer lugar.';
       this.el('accForm').classList.remove('hidden'); this.el('accLogged').classList.add('hidden'); this.el('accReset').classList.add('hidden');
     }
   },
+  openRecovery() { this.mode = 'newpw'; this.msg(''); if (!this.isOpen) this.open(); else this.render(); setTimeout(() => this.el('accNew').focus(), 50); },
   busy(b) { for (const id of ['accIn', 'accUp', 'accSync', 'accOut', 'accForgot', 'accResetGo', 'accResend', 'accResetBack']) this.el(id).disabled = b; },
   msg(m) { this.el('accMsg').textContent = m; },
   async act(kind) {
@@ -132,6 +135,11 @@ const Account = {
       else if (kind === 'forgot' || kind === 'resend') {
         if (!/.+@.+\..+/.test(email)) { this.msg('Escreva seu e-mail no campo de cima primeiro.'); this.mode = null; }
         else { await Cloud.sendReset(email); this.mode = 'reset'; this.msg(kind === 'resend' ? 'Código novo enviado!' : ''); setTimeout(() => this.el('accCode').focus(), 30); }
+      }
+      else if (kind === 'reset' && this.mode === 'newpw') {
+        const np = this.el('accNew').value;
+        if (np.length < 6) this.msg('A senha nova precisa ter pelo menos 6 caracteres.');
+        else { const r = await Cloud.sb.auth.updateUser({ password: np }); if (r.error) throw r.error; this.mode = null; this.el('accNew').value = ''; this.msg('Senha trocada! Você já está conectado(a).'); }
       }
       else if (kind === 'reset') {
         const code = this.el('accCode').value.replace(/\D/g, ''), np = this.el('accNew').value;
