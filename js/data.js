@@ -26,7 +26,7 @@ const SPK = {
   radinho: { name: 'Radinho de Pilha', voice: { f: 520, w: 'saw', v: 0.05 }, portrait: 'radinho', ps: 3 },
   controle: { name: 'Controle Remoto', voice: { f: 640, w: 'p25', v: 0.06 }, portrait: 'controle', ps: 2.5 },
   gato: { name: 'Gato de Pelúcia', voice: { f: 600, w: 'tri', v: 0.12 }, portrait: 'gato', ps: 2.5 },
-  next: { name: 'The Next One', voice: { f: 330, w: 'p25', v: 0.07 }, portrait: 'next', ps: 3.5 },
+  next: { name: 'TheNextOne', voice: { f: 330, w: 'p25', v: 0.07 }, portrait: 'next', ps: 3.5 },
   ampulheta: { name: 'Ampulheta', voice: { f: 300, w: 'sine', v: 0.14 }, portrait: 'ampulheta', ps: 2.5 }
 };
 const say = (who, l) => Dlg.say(who, l);
@@ -117,7 +117,7 @@ const ENEMIES = {
     intro: '• DJ ESTÁTICA ENTRA NO AR! (O som empurra sua brasa!)',
     flavor: ['• Chiado. Muito chiado.', '• A DJ toca uma vinheta que ninguém lembra.', '• O ponteiro de sintonia tremelica.'],
     low: '• O sinal da DJ está fraquinho.', calmMsg: '• A DJ está tocando uma música calma.',
-    lines: ['—CHHH— E AGORA, UM CLÁSSICO!', 'Vocês ainda me ouvem? ...Alô?', 'Tinha uma senhora que me ouvia toda manhã.', 'Ela cantava junto. Desafinada. Era a melhor parte.', 'NÃO MUDA DE ESTAÇÃO!', 'PEDIDOS PELO TELEFONE! ...Ninguém liga.', 'Um alô pro THE NEXT ONE, que me montou válvula por válvula!'],
+    lines: ['—CHHH— E AGORA, UM CLÁSSICO!', 'Vocês ainda me ouvem? ...Alô?', 'Tinha uma senhora que me ouvia toda manhã.', 'Ela cantava junto. Desafinada. Era a melhor parte.', 'NÃO MUDA DE ESTAÇÃO!', 'PEDIDOS PELO TELEFONE! ...Ninguém liga.', 'Um alô pro TheNextOne, que me montou válvula por válvula!'],
     calmLine: '...Essa música... era a preferida dela.',
     patterns: ['eqBars', 'djNotes', 'vinyl', 'staticBurst'],
     acts: [

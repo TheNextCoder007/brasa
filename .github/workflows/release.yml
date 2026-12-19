@@ -131,7 +131,7 @@ jobs:
 
             ⭐ Gostou? [Avalie o jogo](https://github.com/TheNextCoder007/brasa/issues/new?template=avaliacao.yml) · 🐞 [Achou um bug?](https://github.com/TheNextCoder007/brasa/issues/new?template=bug.yml)
 
-            *BRASA, um jogo de The Next One.*
+            *BRASA, um jogo de TheNextOne.*
 
   limpar-antigas:
     needs: [check, release]

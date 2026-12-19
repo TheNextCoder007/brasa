@@ -1,8 +1,8 @@
 {
   "name": "brasa-mobile",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
-  "description": "BRASA para Android (Capacitor). Por The Next One.",
+  "description": "BRASA para Android (Capacitor). Por TheNextOne.",
   "scripts": {
     "copy": "node copy-www.js",
     "sync": "node copy-www.js && npx cap sync android"

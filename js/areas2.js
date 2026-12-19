@@ -244,7 +244,7 @@ AREAS.estacao = {
       const f = W.f;
       if (f.met_next) return say('next', U.pick([['Sempre tem um próximo.', 'Próximo chefe. Próximo jogo. Próximo você.'], ['Pode ir. Eu fico aqui vendo o show.', 'A DJ manda bem, né? Eu sei. Eu que fiz.'], ['Se achar um bug... finge que é feature.'], ['Já achou as páginas do diário? Eu escondi umas bem escondidas. Desculpa.']]));
       f.met_next = true;
-      await say('next', ['Opa. Você me achou.', 'Eu sou o THE NEXT ONE.', 'Fui eu que montei esse lugar inteiro. Eu e uma quantidade irresponsável de café.', 'Cada coisa aqui embaixo saiu de algum canto da minha cabeça. A Tita, a DJ, o Álbum... até aquele Botão chato.']);
+      await say('next', ['Opa. Você me achou.', 'Eu sou o TheNextOne.', 'Fui eu que montei esse lugar inteiro. Eu e uma quantidade irresponsável de café.', 'Cada coisa aqui embaixo saiu de algum canto da minha cabeça. A Tita, a DJ, o Álbum... até aquele Botão chato.']);
       if (f.tita) await say('tita', ['É ELE?!', 'Pede autógrafo! Pede autógrafo!']);
       const c = await ask('next', 'Não conta pra ninguém que eu tô aqui, beleza?', ['Valeu pelo jogo!', 'Tá difícil!']);
       await say('next', c === 0 ? ['...Valeu você por jogar.', 'Sério. Um jogo sem ninguém jogando é só uma coisa esquecida.'] : [`Hahaha. Segura o ${KEY.run} que a brasa encolhe.`, 'E se cair num chefe, dá pra tentar de novo na hora. Eu deixei. De nada.']);

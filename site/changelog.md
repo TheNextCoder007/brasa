@@ -50,7 +50,7 @@ Só a versão mais nova fica disponível pra baixar, em [Releases](https://githu
 - Corrigido o travamento na espiral de alfinetes da Dona Agulha.
 
 ## v1.1.0
-- 18 conquistas, referências ao criador The Next One e um personagem secreto.
+- 18 conquistas, referências ao criador TheNextOne e um personagem secreto.
 - Versão pra Windows (.exe) e instalação como app pelo navegador.
 - Botão de voltar na batalha e textos realinhados.
 

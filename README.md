@@ -1,7 +1,7 @@
 <p align="center"><img src="icons/icon-192.png" width="96" alt="BRASA"></p>
 
 <h1 align="center">BRASA</h1>
-<p align="center"><i>uma história sobre o que a gente esquece</i><br>um RPG 2D de <b>The Next One</b></p>
+<p align="center"><i>uma história sobre o que a gente esquece</i><br>um RPG 2D de <b>TheNextOne</b></p>
 
 <p align="center">
   <a href="https://brasa-jogo.vercel.app"><b>▶ Jogar no navegador</b></a> ·
@@ -62,4 +62,4 @@ Veja tudo o que mudou em cada versão no [CHANGELOG.md](CHANGELOG.md). Só a ver
 
 ---
 
-<p align="center">Criado por <b>The Next One</b> · fontes Press Start 2P e VT323 (SIL Open Font License)</p>
+<p align="center">Criado por <b>TheNextOne</b> · fontes Press Start 2P e VT323 (SIL Open Font License)</p>

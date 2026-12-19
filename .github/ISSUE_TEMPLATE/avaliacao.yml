@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Valeu por jogar **BRASA**! 🔥 Sua avaliação ajuda o The Next One a fazer o próximo jogo ainda melhor.
+        Valeu por jogar **BRASA**! 🔥 Sua avaliação ajuda o TheNextOne a fazer o próximo jogo ainda melhor.
   - type: dropdown
     id: nota
     attributes:

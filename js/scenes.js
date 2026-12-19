@@ -16,7 +16,7 @@ const Boot = {
   update(dt) { this.t += dt; Embers.update(dt, 20); if (Input.p('z') || Input.p('x') || Input.p('c') || Mouse.tap()) { Sound.unlock(); Sound.sfx('ok'); startFullscreen(); Game.set(Title); } },
   draw() {
     Embers.draw();
-    text('THE NEXT ONE apresenta', 320, 120, { size: 12, ps: true, c: '#8a6a50', align: 'center' });
+    text('TheNextOne apresenta', 320, 120, { size: 12, ps: true, c: '#8a6a50', align: 'center' });
     drawEmber(320, 200, 4, this.t); glow(320, 200, 60, '255,140,40', 0.3);
     if (Math.floor(this.t * 2) % 2 === 0) text(TOUCH ? 'toque para começar' : '[ ENTER ] ou clique para começar', 320, 290, { size: 12, ps: true, c: '#bbb', align: 'center' });
     text('uma homenagem a UNDERTALE, de Toby Fox', 320, 400, { size: 22, c: '#7a6a5a', align: 'center' });
@@ -26,7 +26,7 @@ const Boot = {
 
 // ---------- título
 // ---------- aviso de versão nova (só na versão de PC)
-const GAME_VERSION = '3.0.0';
+const GAME_VERSION = '3.0.1';
 function cmpVer(a, b) { const A = String(a).split('.').map(Number), B = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (A[i] || 0) - (B[i] || 0); if (d) return Math.sign(d); } return 0; }
 const Updater = {
   desktop: /Electron/i.test(navigator.userAgent), android: !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), checked: false, latest: null, url: null, notes: '', forced: false,
@@ -111,7 +111,7 @@ const Title = {
     });
     const cloud = !Cloud.ready ? 'save local (nuvem não configurada)' : Cloud.user ? '☁ ' + (Cloud.user.email || 'conectado') : '☁ nuvem: não conectado — vá em NUVEM';
     text(cloud, 320, 432, { size: 22, c: '#777', align: 'center' });
-    text('um jogo de THE NEXT ONE', 10, 456, { size: 20, c: '#6a5040' });
+    text('um jogo de TheNextOne', 10, 456, { size: 20, c: '#6a5040' });
     const ag = ACH_LIST.filter(a => Ach.has(a.id)).length; if (ag) text(`★ ${ag}/${ACH_LIST.length}`, 630, 8, { size: 22, c: '#8a7030', align: 'right' });
     text('v' + GAME_VERSION, 630, 456, { size: 20, c: '#333', align: 'right' });
     if (Updater.latest) { const p = 0.6 + Math.sin(t * 4) * 0.4; ctx.globalAlpha = p; text(`★ NOVA VERSÃO v${Updater.latest} DISPONÍVEL!`, 10, 8, { size: 22, c: '#7affb0' }); ctx.globalAlpha = 1; text('escolha BAIXAR no menu', 10, 28, { size: 20, c: '#4a9a70' }); }
@@ -341,7 +341,7 @@ class Credits {
   constructor(endTitle) { this.end = endTitle; this.y = H; this.t = 0; }
   enter() { Sound.play(this.end && this.end.includes('CINZAS') ? 'gameover' : 'ending'); }
   lines() {
-    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— CRIADO POR —', '', 'THE NEXT ONE', '', '', '— TOTALMENTE INSPIRADO EM —', '', 'UNDERTALE', 'de Toby Fox', '', 'Tudo aqui nasceu do amor por UNDERTALE:', 'as lutas de desviar dentro da caixa,', 'a escolha de poupar em vez de lutar,', 'os personagens estranhos e carinhosos.', 'Obrigado, Toby, por mostrar que um jogo', 'pode acabar sem ninguém se machucar.', '', 'BRASA é um jogo de fã, feito com respeito.', 'Se você ainda não jogou UNDERTALE, jogue!', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Seu Mola', 'Sombrinha', 'Dona Traça', 'Pêndulo', '', 'Nina', '', 'Zé Lampião • Selo • Pipa • Prefeita Bússola', 'Cofrinho • Seu Filtro • Dona Chaleira • Ioiô', 'Duque, Terno e Quina • Bola Murcha • Cavalinho', 'Pinguim de Geladeira • Seu Neve • Óculos Perdido • Seu Forno', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', '— AGRADECIMENTO ESPECIAL —', '', 'você, por lembrar de jogar', '', ''];
+    const L = ['BRASA', '', 'uma história sobre o que a gente esquece', '', '', '— CRIADO POR —', '', 'TheNextOne', '', '', '— TOTALMENTE INSPIRADO EM —', '', 'UNDERTALE', 'de Toby Fox', '', 'Tudo aqui nasceu do amor por UNDERTALE:', 'as lutas de desviar dentro da caixa,', 'a escolha de poupar em vez de lutar,', 'os personagens estranhos e carinhosos.', 'Obrigado, Toby, por mostrar que um jogo', 'pode acabar sem ninguém se machucar.', '', 'BRASA é um jogo de fã, feito com respeito.', 'Se você ainda não jogou UNDERTALE, jogue!', '', '', '— ELENCO —', '', 'Tita, a mariposa', 'Dona Agulha', 'DJ Estática', 'Seu Mola', 'Sombrinha', 'Dona Traça', 'Pêndulo', '', 'Nina', '', 'Zé Lampião • Selo • Pipa • Prefeita Bússola', 'Cofrinho • Seu Filtro • Dona Chaleira • Ioiô', 'Duque, Terno e Quina • Bola Murcha • Cavalinho', 'Pinguim de Geladeira • Seu Neve • Óculos Perdido • Seu Forno', '', 'Seu Carretel • Dedal • Radinho de Pilha', 'Controle Remoto • Gato de Pelúcia • Ampulheta', 'Botão • Meia Sem Par • Novelo', 'Fita K7 • Antenita • Goteira • Galocha', '', '', '— FEITO COM —', '', 'pixels desenhados em código', 'música sintetizada nota por nota', 'e muito pão de queijo', '', '— AGRADECIMENTO ESPECIAL —', '', 'você, por lembrar de jogar', '', ''];
     if (Save.d && this.end) { L.push(`${Save.d.name} — LV ${Save.d.lv}`, `poupados: ${Save.d.spares}   •   apagados: ${Save.d.kills}`, `lembranças: ${Save.d.mems.length}/4   •   diário: ${(Save.d.pages || []).length}/6`, '', this.end, ''); }
     L.push('', '', 'Obrigado por lembrar.');
     return L;
@@ -357,7 +357,7 @@ class Credits {
     this.lines().forEach((s, i) => {
       const y = this.y + i * 36; if (y < -40 || y > H + 10) return;
       if (s === 'UNDERTALE') { const p = 0.75 + 0.25 * Math.sin(this.t * 3); glow(320, y + 12, 150, '255,200,90', 0.22 * p); text(s, 320, y - 6, { size: 28, ps: true, c: '#ffe08a', align: 'center' }); return; }
-      const head = s === 'BRASA' || s === 'THE NEXT ONE' || s.startsWith('—') || s.startsWith('FINAL');
+      const head = s === 'BRASA' || s === 'TheNextOne' || s.startsWith('—') || s.startsWith('FINAL');
       text(s, 320, y, { size: head ? 16 : 30, ps: head, c: head ? '#ffb347' : s === 'Obrigado por lembrar.' ? '#ffe9a0' : '#ddd', align: 'center' });
     });
   }

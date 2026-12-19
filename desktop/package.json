@@ -1,10 +1,10 @@
 {
   "name": "brasa",
   "productName": "BRASA",
-  "version": "3.0.0",
-  "description": "BRASA — um RPG 2D de história. Por The Next One.",
+  "version": "3.0.1",
+  "description": "BRASA — um RPG 2D de história. Por TheNextOne.",
   "author": {
-    "name": "The Next One",
+    "name": "TheNextOne",
     "email": "TheNextCoder007@users.noreply.github.com"
   },
   "main": "main.js",
@@ -17,7 +17,7 @@
   "build": {
     "appId": "com.thenextone.brasa",
     "productName": "BRASA",
-    "copyright": "© The Next One",
+    "copyright": "© TheNextOne",
     "files": [
       "main.js",
       "game/**/*"
@@ -36,7 +36,7 @@
       "target": "AppImage",
       "icon": "game/icons/icon-512.png",
       "category": "Game",
-      "synopsis": "RPG 2D de história, por The Next One"
+      "synopsis": "RPG 2D de história, por TheNextOne"
     },
     "appImage": {
       "artifactName": "BRASA-${version}.AppImage"
