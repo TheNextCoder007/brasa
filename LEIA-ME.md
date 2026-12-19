@@ -22,7 +22,7 @@ ou **apagado** (GOLPE). Suas escolhas e as lembranças que você encontra decide
 
 No celular aparecem botões na tela.
 
-**Para abrir no PC:** dê dois cliques no `index.html`. Para jogar pela internet, use o link do GitHub Pages.
+**Para abrir no PC:** dê dois cliques no `index.html`. Para jogar pela internet: **https://brasa-jogo.vercel.app** (cópia reserva: https://thenextcoder007.github.io/brasa/).
 
 ## Ligar o save na nuvem (grátis, uns 5 minutos)
 
@@ -50,7 +50,7 @@ dentro do jogo e continua de qualquer computador ou celular.
 O plano grátis do Supabase dá conta de milhares de jogadores. Projetos grátis sem nenhum acesso
 por uma semana são pausados, e é só entrar no painel e clicar em *Restore*.
 
-## Publicar / atualizar no GitHub Pages (grátis)
+## Publicar / atualizar (Vercel + GitHub Pages, grátis)
 
 A nuvem deste jogo já está ligada (projeto "Brasa" no Supabase). Depois de mudar algo (por exemplo o `config.js`), rode nesta pasta:
 
@@ -60,7 +60,7 @@ git commit -m "Liga a nuvem"
 git push
 ```
 
-Em 1 ou 2 minutos o site se atualiza sozinho.
+Em 1 ou 2 minutos a Vercel e o GitHub Pages se atualizam sozinhos.
 
 ## Como o projeto é organizado
 
